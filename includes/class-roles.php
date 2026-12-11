@@ -110,4 +110,17 @@ class PSM_Roles {
 		}
 		return (bool) array_intersect( $roles, self::plugin_roles() );
 	}
+
+	public static function hooks(): void {
+		add_filter( 'ajax_query_attachments_args', array( __CLASS__, 'scope_media_query' ) );
+	}
+
+	/** Managers and Shop Keepers only see their own uploads in the media picker; Super Admins and administrators see everything. */
+	public static function scope_media_query( array $args ): array {
+		if ( ! self::is_restricted_user() || PSM_Permissions::can_view_all_users() ) {
+			return $args;
+		}
+		$args['author'] = get_current_user_id();
+		return $args;
+	}
 }
