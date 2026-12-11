@@ -1,0 +1,40 @@
+*{box-sizing:border-box}
+body{margin:0;background:#e5e7eb;font:13px/1.45 "Segoe UI",Roboto,Arial,sans-serif;color:#111}
+.toolbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#1e293b}
+.toolbar button,.toolbar a{background:#4f46e5;color:#fff;border:0;border-radius:6px;padding:7px 14px;font:inherit;text-decoration:none;cursor:pointer}
+.toolbar a{background:#334155}
+.sheet{background:#fff;margin:16px auto;padding:14mm;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.paper-a4 .sheet{width:210mm;min-height:280mm}
+.paper-thermal .sheet{width:80mm;padding:4mm;font-size:11px;min-height:0}
+.doc-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:10px}
+.doc-head .logo{max-height:18mm;max-width:40mm;width:auto}
+.doc-head .shop{flex:1;min-width:40mm;font-size:.92em}
+.shop-name{font-size:1.5em;font-weight:700}
+.doc-title{flex-basis:100%;margin:6px 0 0;font-size:1.25em;text-transform:uppercase;letter-spacing:.06em}
+.paper-thermal .doc-head{text-align:center;justify-content:center}
+.meta{display:flex;flex-wrap:wrap;gap:4px 24px;margin:8px 0 10px}
+.paper-thermal .meta{display:block}
+table{width:100%;border-collapse:collapse}
+.items th{background:#f1f5f9;text-align:left;padding:6px;border-top:1px solid #111;border-bottom:1px solid #111}
+.items td{padding:6px;border-bottom:1px solid #ddd;vertical-align:top}
+.paper-thermal .items th,.paper-thermal .items td{padding:3px 2px}
+.items th.r,.items td.r,.totals td.r,.r{text-align:right}.small{font-size:.85em;color:#555}
+.totals{width:60%;margin:10px 0 0 auto}.paper-thermal .totals{width:100%}
+.totals td{padding:4px 6px}.totals .grand td{border-top:2px solid #111;font-weight:700;font-size:1.1em}
+code{font-family:Consolas,monospace;font-size:.9em}
+.notes{margin-top:12px}
+.doc-foot{margin-top:28px}
+.sign-row{display:flex;justify-content:space-between;gap:20px}
+.paper-thermal .sign-row{flex-direction:column}
+.sign{flex:1;text-align:center}.sign-space{height:16mm;display:flex;align-items:flex-end;justify-content:center}.sign-space img{max-height:16mm;max-width:100%}
+.sign-line{border-top:1px solid #111;padding-top:3px;font-size:.9em}
+.printed{margin-top:14px;text-align:center;font-size:.8em;color:#666}
+@media print{
+	.noprint{display:none!important}
+	body{background:#fff}
+	.sheet{margin:0;box-shadow:none;padding:0}
+	.paper-a4 .sheet{width:auto;min-height:0}
+	.paper-thermal .sheet{width:auto}
+	.items tr,.doc-foot{page-break-inside:avoid}
+	.items thead{display:table-header-group}
+}

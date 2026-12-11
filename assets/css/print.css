@@ -1,0 +1,18 @@
+@page{size:A4;margin:12mm}
+#adminmenumain,#wpadminbar,#wpfooter,.psm-noprint,.psm-sidebar,.psm-topbar,.notice,.update-nag{display:none!important}
+html.wp-toolbar{padding-top:0!important}
+#wpcontent,#wpbody-content{margin:0!important;padding:0!important}
+body.psm-page,.psm-app{background:#fff!important;margin:0!important}
+.psm-main{padding:0!important}
+.psm-report-print{box-shadow:none!important;border:0!important}
+.psm-report-print .table-responsive{overflow:visible!important}
+.psm-report-table{font-size:11px}
+.psm-report-table tr{page-break-inside:avoid}
+.psm-report-table thead{display:table-header-group}
+.psm-signatures{page-break-inside:avoid}
+
+/* Product labels: the generator copies its sheet into #psm-print-root and prints only that. */
+#psm-print-root{display:none}
+body.psm-label-printing > *:not(#psm-print-root){display:none!important}
+body.psm-label-printing #psm-print-root{display:block!important}
+body.psm-label-printing{background:#fff!important}
