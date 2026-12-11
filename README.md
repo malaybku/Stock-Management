@@ -66,6 +66,7 @@ Bootstrap 5.3 & Bootstrap Icons (MIT) · Chart.js 4.4 (MIT) · TCPDF 6.7 (LGPL-3
 - New role **Manager**: access to every plugin menu; sees only their own team's transactions, reports, documents and activity.
 - New **Users** and **Add User** menus. Super Admin adds Managers and Shop Keepers; a Manager adds Shop Keepers. Edit, reset password, activate / deactivate (no deletion). Each user records who added them; a Manager sees only their own users, the Super Admin sees all and who added each.
 - User names now show their role everywhere: "Malay Karmakar (Shop Keeper)".
+- Fixed: Managers and Shop Keepers saw every image on the site in the product-image picker; the media picker now shows them only the images they uploaded themselves (Super Admins still see all images).
 - Fixed: default report date ranges ("today", "last 7 days", "this month") could point at tomorrow in the evening in timezones ahead of UTC (e.g. India after ~6:30 PM), making daily reports look empty.
 - Upgrading re-registers roles automatically (database version 1.1.0).
 

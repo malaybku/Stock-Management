@@ -48,6 +48,7 @@ final class PSM_Plugin {
 		}
 
 		if ( is_admin() ) {
+			PSM_Roles::hooks();
 			( new PSM_Admin_Menu() )->hooks();
 			( new PSM_Admin_Pages() )->hooks();
 		}
