@@ -14,10 +14,12 @@ class PSM_Exporter {
 	public static function datasets(): array {
 		return array(
 			'products'      => __( 'Product list', 'product-stock-management' ),
+			'categories'    => __( 'Product categories', 'product-stock-management' ),
 			'inventory'     => __( 'Stock inventory', 'product-stock-management' ),
 			'entries'       => __( 'Stock entries', 'product-stock-management' ),
 			'releases'      => __( 'Stock releases', 'product-stock-management' ),
 			'sales'         => __( 'Sales', 'product-stock-management' ),
+			'shop_settings' => __( 'Shop settings', 'product-stock-management' ),
 			'user_activity' => __( 'User-wise activities (audit log)', 'product-stock-management' ),
 			'transactions'  => __( 'Complete transaction history', 'product-stock-management' ),
 		);
@@ -191,6 +193,25 @@ class PSM_Exporter {
 					}
 				}
 			}
+			return $out;
+		}
+
+		if ( 'categories' === $key ) {
+			$c    = PSM_Database::table( 'categories' );
+			$p    = PSM_Database::table( 'products' );
+			$rows = $wpdb->get_results( "SELECT c.id, c.name, c.slug, c.created_at, COUNT(p.id) AS product_count FROM $c c LEFT JOIN $p p ON p.category_id = c.id GROUP BY c.id, c.name, c.slug, c.created_at ORDER BY c.name ASC LIMIT 50000", ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL
+			$out['rows']    = array_map( static fn( $r ) => array( 'id' => (int) $r['id'], 'name' => $r['name'], 'slug' => $r['slug'], 'product_count' => (int) $r['product_count'], 'created_at' => $r['created_at'] ), (array) $rows );
+			$out['columns'] = array( $col( 'id', 'ID', 'int' ), $col( 'name', 'Category name' ), $col( 'slug', 'Slug' ), $col( 'product_count', 'Products', 'int', true ), $col( 'created_at', 'Created', 'datetime' ) );
+			return $out;
+		}
+
+		if ( 'shop_settings' === $key ) {
+			$rows = array();
+			foreach ( PSM_Settings::all() as $k => $v ) {
+				$rows[] = array( 'setting' => $k, 'value' => is_scalar( $v ) ? (string) $v : wp_json_encode( $v ) );
+			}
+			$out['rows']    = $rows;
+			$out['columns'] = array( $col( 'setting', 'Setting' ), $col( 'value', 'Value' ) );
 			return $out;
 		}
 

@@ -2,7 +2,7 @@
 
 A complete inventory plugin for WordPress: products, a tamper-proof stock ledger, stock entry and release (sales), bulk operations, dashboard with charts, 14 reports, invoices / receipts / labels, CSV-Excel-PDF import and export, daily e-mailed PDF reports and an OTP-protected inventory reset. Built around three roles: **Super Admin**, **Manager** and **Shop Keeper**.
 
-- **Version:** 1.2.0 · **Author:** Malay Karmakar · **Text domain / slug:** `product-stock-management`
+- **Version:** 1.3.0 · **Author:** Malay Karmakar · **Text domain / slug:** `product-stock-management`
 - **Requires:** WordPress 6.5+, PHP 8.1+, MySQL 5.7+ / MariaDB 10.3+ (InnoDB)
 
 ## Installation
@@ -24,7 +24,7 @@ Activation creates 9 tables (`{prefix}psm_*`), two roles and default settings. D
 | Dashboard | 10 KPI cards, 6 Chart.js graphs, filterable daily activity history. |
 | Reports | 14 reports, filters (dates, product, category, user, type, customer, supplier), print, CSV, Excel, PDF. |
 | Labels | Code 128 / QR, roll or A4-sheet layouts, custom size, copies. |
-| Import / export | CSV + XLSX import wizard (map → validate → chunked import → history); export of 7 datasets as CSV / XLSX / PDF. |
+| Import / export | CSV import wizard (map → validate → chunked import → history) for **products, product categories, opening stock, stock entries, stock releases and shop settings** — all in one plain CSV format (Excel files are accepted too). Export of every dataset — products, categories, inventory, entries, releases, sales, shop settings, activity log, full history — as **CSV** (plus Excel and PDF where useful). Exported CSVs import straight back: title and totals rows are skipped automatically. |
 | E-mail | `wp_mail()`; test button; delivery log; daily PDF report on WP-Cron (site timezone, no duplicates, retries). |
 | Reset | 5 operations, each needs capability + nonce + typed `RESET` + e-mailed one-time code; single DB transaction; audited. |
 | Audit log | Append-only; every important action; IP shown masked. |
@@ -72,6 +72,13 @@ Bootstrap 5.3 & Bootstrap Icons (MIT) · Chart.js 4.4 (MIT) · TCPDF 6.7 (LGPL-3
 - Scheduled reports rely on WP-Cron (see Email Settings for the real-cron setup).
 
 ## Changelog
+**1.3.0**
+- **Import / Export completed.** Every core dataset now moves in and out in one single CSV format:
+  - Import: new types **Product categories**, **Stock releases** (sale / internal use / damage / other, with selling price, customer, payment method) and **Shop settings** (Setting / Value rows), beside the existing products, opening-stock and stock-entries imports. Each type ships a downloadable sample template.
+  - Export: new datasets **Product categories** and **Shop settings**, beside the existing product list, inventory, stock entries, stock releases, sales, activity log and full transaction history.
+  - Fixed: a CSV exported from this plugin (it starts with a title row and may end with a totals row) previously failed on import. The importer now locates the real header row automatically, so exports import straight back.
+  - Shop-settings imports validate every value (numbers, on/off switches, date formats) and reject unknown setting names; duplicate keys in one file are refused.
+
 **1.2.0**
 - New **frontend app**: put `[psm_frontend]` on a page to run every Stock Management screen on the site's front end with a role-based menu, a topbar and **Logout** — staff no longer need wp-admin access.
 - New `[psm_login]` shortcode: a front-end login form for visitors and a logged-in card with **Logout** for shop users.
