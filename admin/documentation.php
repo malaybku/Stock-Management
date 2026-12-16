@@ -21,6 +21,7 @@ $sections = array(
 	'daily'         => 'Daily automated reports',
 	'reset'         => 'OTP reset process',
 	'logs'          => 'User activity logs',
+	'frontend'      => 'Frontend app (shortcodes)',
 	'troubleshoot'  => 'Troubleshooting',
 	'faq'           => 'Frequently asked questions',
 );
@@ -204,8 +205,18 @@ $tick = static fn( $on ) => $on ? '<i class="bi bi-check-circle-fill text-succes
 			<p class="mb-0">Logins, product changes, stock entries and releases, bulk operations, imports, exports, settings changes, reports sent and resets are recorded with the user, date and time. The log is read-only: nobody can edit or delete entries. IP addresses are shown only as the network part (for example 192.168.1.x). Filter by user, activity, dates or text.</p>
 		</div></section>
 
+		<section class="card border-0 shadow-sm mb-3" id="psmd-frontend"><div class="card-body">
+			<h2 class="h5">19. Frontend app (shortcodes)</h2>
+			<p>The whole plugin can run on the site's front end, so staff never need wp-admin access. Create a normal WordPress page (for example <em>Stock</em>) containing the <code>[psm_frontend]</code> shortcode and publish it: the page shows the same screens as the dashboard inside your theme, with the plugin's topbar, role-based sidebar and a <strong>Logout</strong> button.</p>
+			<dl>
+				<dt><code>[psm_frontend]</code></dt><dd>The full application. Visitors who are not logged in see a login prompt instead. Every signed-in user sees only the menu items their role allows — the same capability checks as in wp-admin run on the server, so nothing can be opened from the front end that the role could not open in the dashboard. Links inside the pages stay on the front end, and add-on pages (such as the Data Backup add-on's <em>Backup &amp; Restore</em>) appear in the same menu.</dd>
+				<dt><code>[psm_login]</code></dt><dd>A login/logout card for a second page (for example <em>Stock Login</em>): visitors get a username and password form, signed-in users get a "You are logged in" card with <strong>Logout</strong> and a button that opens the <code>[psm_frontend]</code> page. Optional attribute: <code>[psm_login redirect="/stock"]</code> sends users to that address after logging in (by default they land on the app page).</dd>
+				<dt>Tips</dt><dd>Use each shortcode on its own page. After renaming or moving the app page, menus pick up the new address automatically within a few minutes.</dd>
+			</dl>
+		</div></section>
+
 		<section class="card border-0 shadow-sm mb-3" id="psmd-troubleshoot"><div class="card-body">
-			<h2 class="h5">19. Troubleshooting</h2>
+			<h2 class="h5">20. Troubleshooting</h2>
 			<dl class="mb-0">
 				<dt>A print button says "The link you followed has expired"</dt><dd>Your login session or page is older than WordPress's security window (about 12 hours). Refresh the page and print again. Updated plugin files fix a bug where the button on the "saved" screen lost its security token.</dd>
 				<dt>The product list in stock entry/release is empty</dt><dd>Only <em>active</em> products appear. Check the product's status, and that you typed at least part of the name or SKU. Clear the box to see the first products.</dd>
@@ -221,7 +232,7 @@ $tick = static fn( $on ) => $on ? '<i class="bi bi-check-circle-fill text-succes
 		</div></section>
 
 		<section class="card border-0 shadow-sm mb-3" id="psmd-faq"><div class="card-body">
-			<h2 class="h5">20. Frequently asked questions</h2>
+			<h2 class="h5">21. Frequently asked questions</h2>
 			<dl class="mb-0">
 				<dt>Can I correct a wrong stock entry?</dt><dd>History is never edited. Record the opposite movement (for example a release of type <em>Other</em> with a note) so the audit trail stays intact.</dd>
 				<dt>Why can't I edit a product's stock?</dt><dd>So that stock always equals the ledger. Use stock entry or release.</dd>

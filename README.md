@@ -72,6 +72,10 @@ Bootstrap 5.3 & Bootstrap Icons (MIT) · Chart.js 4.4 (MIT) · TCPDF 6.7 (LGPL-3
 - Scheduled reports rely on WP-Cron (see Email Settings for the real-cron setup).
 
 ## Changelog
+**1.3.1**
+- wp-admin now explains clearly when a psm page was opened that no active plugin provides (for example `admin.php?page=psm-backup` without the Data Backup add-on) instead of WordPress's bare "The requested page does not exist.", and the Stock Management screens show a notice while the add-on is missing.
+- The in-plugin **Documentation** page now documents the front-end shortcodes (`[psm_frontend]`, `[psm_login]`) in a dedicated "Frontend app (shortcodes)" section.
+
 **1.3.0**
 - **Import / Export completed.** Every core dataset now moves in and out in one single CSV format:
   - Import: new types **Product categories**, **Stock releases** (sale / internal use / damage / other, with selling price, customer, payment method) and **Shop settings** (Setting / Value rows), beside the existing products, opening-stock and stock-entries imports. Each type ships a downloadable sample template.
