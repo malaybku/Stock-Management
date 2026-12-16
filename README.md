@@ -72,6 +72,9 @@ Bootstrap 5.3 & Bootstrap Icons (MIT) · Chart.js 4.4 (MIT) · TCPDF 6.7 (LGPL-3
 - Scheduled reports rely on WP-Cron (see Email Settings for the real-cron setup).
 
 ## Changelog
+**1.3.2**
+- The page header now shows the **Logout** button after the user's name ("admin (Administrator) → Logout") on every Stock Management screen, in wp-admin and in the front-end app. In the app, logging out returns to the app page.
+
 **1.3.1**
 - wp-admin now explains clearly when a psm page was opened that no active plugin provides (for example `admin.php?page=psm-backup` without the Data Backup add-on) instead of WordPress's bare "The requested page does not exist.", and the Stock Management screens show a notice while the add-on is missing.
 - The in-plugin **Documentation** page now documents the front-end shortcodes (`[psm_frontend]`, `[psm_login]`) in a dedicated "Frontend app (shortcodes)" section.

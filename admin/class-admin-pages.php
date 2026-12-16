@@ -164,7 +164,7 @@ class PSM_Admin_Pages {
 			$title = __( 'Edit User', 'product-stock-management' );
 		}
 		echo '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 psm-noprint"><h1 class="h4 mb-0 fw-semibold">' . esc_html( $title ) . '</h1>';
-		echo '<span class="text-muted small"><i class="bi bi-person-circle"></i> ' . esc_html( PSM_Helpers::user_label( $user->ID ) ) . '</span></div>';
+		echo '<div class="d-flex align-items-center gap-2"><span class="text-muted small"><i class="bi bi-person-circle"></i> ' . esc_html( PSM_Helpers::user_label( $user->ID ) ) . '</span><a class="btn btn-sm btn-outline-secondary" href="' . esc_url( wp_logout_url() ) . '"><i class="bi bi-box-arrow-right"></i> ' . esc_html__( 'Logout', 'product-stock-management' ) . '</a></div></div>';
 
 		if ( file_exists( $file ) ) {
 			require $file;

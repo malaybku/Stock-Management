@@ -3,7 +3,7 @@
  * Plugin Name:       Product Stock Management System
  * Plugin URI:        https://wpfreelance.in
  * Description:       Complete inventory management: products, stock entry/release ledger, reports, invoices, labels, import/export, daily email reports and OTP-protected reset.
- * Version:           1.3.1
+ * Version:           1.3.2
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Malay Karmakar
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PSM_VERSION', '1.3.1' );
+define( 'PSM_VERSION', '1.3.2' );
 define( 'PSM_DB_VERSION', '1.1.0' );
 define( 'PSM_FILE', __FILE__ );
 define( 'PSM_PATH', plugin_dir_path( __FILE__ ) );
