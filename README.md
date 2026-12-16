@@ -72,6 +72,10 @@ Bootstrap 5.3 & Bootstrap Icons (MIT) · Chart.js 4.4 (MIT) · TCPDF 6.7 (LGPL-3
 - Scheduled reports rely on WP-Cron (see Email Settings for the real-cron setup).
 
 ## Changelog
+**1.4.0**
+- New **Frontend app settings** under *Shop Settings*: "After login redirect URL" and "After logout redirect URL" control where users land after using the front-end login page and the Logout button. `[psm_login]` gains matching `redirect` and `logout_redirect` attributes that override the site-wide settings. Empty values keep the previous behavior (login → app page, logout → app page).
+- The front-end **login, logged-in and access-denied cards are redesigned**: centered cards with a brand icon, icon inputs, properly spaced "Remember me", full-width buttons and rounded corners.
+
 **1.3.2**
 - The page header now shows the **Logout** button after the user's name ("admin (Administrator) → Logout") on every Stock Management screen, in wp-admin and in the front-end app. In the app, logging out returns to the app page.
 

@@ -21,6 +21,8 @@ class PSM_Settings {
 			'email_sender_name' => get_bloginfo( 'name' ), 'email_sender_address' => get_option( 'admin_email' ),
 			'email_subject' => 'Daily Stock Report', 'email_enabled' => 0,
 			'daily_report_enabled' => 0, 'daily_report_time' => '20:00',
+			// Frontend app.
+			'frontend_login_redirect' => '', 'frontend_logout_redirect' => '',
 			// Data retention.
 			'delete_data_on_uninstall' => 0,
 		);
@@ -70,6 +72,9 @@ class PSM_Settings {
 				'shop_email' => array( 'email', true ), 'email_sender_name' => array( 'text', 100 ), 'email_sender_address' => array( 'email' ), 'email_subject' => array( 'text', 150, true ),
 				'email_enabled' => array( 'bool' ), 'daily_report_enabled' => array( 'bool' ), 'daily_report_time' => array( 'time' ),
 			),
+			'frontend'  => array(
+				'frontend_login_redirect' => array( 'path' ), 'frontend_logout_redirect' => array( 'path' ),
+			),
 		);
 	}
 
@@ -107,6 +112,19 @@ class PSM_Settings {
 					$v = '' === $raw ? '' : esc_url_raw( $raw, array( 'http', 'https' ) );
 					if ( '' !== $raw && '' === $v ) {
 						$errs[] = 'Website must be a valid http(s) address.';
+					}
+					break;
+				case 'path':
+					$raw = trim( (string) $raw );
+					if ( '' === $raw ) {
+						$v = '';
+					} elseif ( '/' === $raw[0] ) {
+						$v = sanitize_text_field( $raw );
+					} else {
+						$v = esc_url_raw( $raw, array( 'http', 'https' ) );
+						if ( '' === $v ) {
+							$errs[] = 'Redirect must be a path starting with / or a valid http(s) address.';
+						}
 					}
 					break;
 				case 'phone':

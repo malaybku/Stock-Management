@@ -86,10 +86,13 @@ class PSM_Frontend {
 	private static function logged_out_notice(): string {
 		$app   = self::app_url();
 		$login = $app ? self::login_page_url( $app ) : wp_login_url( get_permalink() );
-		$html  = '<div class="psm-app" style="max-width:520px;margin:0 auto"><div class="card border-0 shadow-sm"><div class="card-body text-center">';
-		$html .= '<h1 class="h5">' . esc_html__( 'Stock Management', 'product-stock-management' ) . '</h1>';
-		$html .= '<p class="text-muted">' . esc_html__( 'Please log in to view this page.', 'product-stock-management' ) . '</p>';
-		$html .= '<a class="btn btn-primary" href="' . esc_url( $login ) . '"><i class="bi bi-box-arrow-in-right"></i> ' . esc_html__( 'Log in', 'product-stock-management' ) . '</a>';
+		$shop  = class_exists( 'PSM_Settings' ) ? (string) PSM_Settings::get( 'shop_name' ) : get_bloginfo( 'name' );
+		$html  = '<div class="psm-app" style="max-width:420px;margin:2rem auto">';
+		$html .= '<div class="card border-0 shadow text-center" style="border-radius:16px"><div class="card-body p-4 p-sm-5">';
+		$html .= '<span class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width:60px;height:60px;background:#64748b;color:#fff;font-size:1.6rem"><i class="bi bi-lock-fill"></i></span>';
+		$html .= '<h1 class="h5 fw-bold mb-1">' . esc_html( $shop ) . '</h1>';
+		$html .= '<p class="text-muted small mb-4">' . esc_html__( 'Please log in to view this page.', 'product-stock-management' ) . '</p>';
+		$html .= '<a class="btn btn-primary px-4" href="' . esc_url( $login ) . '"><i class="bi bi-box-arrow-in-right me-1"></i>' . esc_html__( 'Log in', 'product-stock-management' ) . '</a>';
 		$html .= '</div></div></div>';
 		return $html;
 	}
@@ -102,7 +105,7 @@ class PSM_Frontend {
 		$html = '<div class="psm-app">';
 		$html .= '<nav class="navbar psm-topbar px-3 psm-noprint"><span class="navbar-brand mb-0 h6 text-white text-truncate">' . esc_html( $shop ) . '</span>';
 		$html .= '<div class="d-flex align-items-center gap-2 ms-auto"><span class="text-white-50 small"><i class="bi bi-person-circle"></i> ' . esc_html( PSM_Helpers::user_label( $user->ID ) ) . '</span>';
-		$html .= '<a class="btn btn-sm btn-outline-light" href="' . esc_url( wp_logout_url( self::$app_url ) ) . '"><i class="bi bi-box-arrow-right"></i> ' . esc_html__( 'Logout', 'product-stock-management' ) . '</a>';
+		$html .= '<a class="btn btn-sm btn-outline-light" href="' . esc_url( wp_logout_url( self::logout_target() ) ) . '"><i class="bi bi-box-arrow-right"></i> ' . esc_html__( 'Logout', 'product-stock-management' ) . '</a>';
 		$html .= '<button class="btn btn-sm btn-outline-light d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#psm-nav" aria-controls="psm-nav" aria-expanded="false" aria-label="' . esc_attr__( 'Toggle menu', 'product-stock-management' ) . '"><i class="bi bi-list fs-5"></i></button></div></nav>';
 
 		$html .= '<div class="psm-shell"><aside id="psm-nav" class="psm-sidebar collapse psm-noprint">';
@@ -117,7 +120,7 @@ class PSM_Frontend {
 		$html .= '</nav></aside><main class="psm-main">';
 
 		$html .= '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 psm-noprint"><h1 class="h4 mb-0 fw-semibold">' . esc_html( $all[ $slug ][0] ) . '</h1>';
-		$html .= '<div class="d-flex align-items-center gap-2"><span class="text-muted small"><i class="bi bi-person-circle"></i> ' . esc_html( PSM_Helpers::user_label( $user->ID ) ) . '</span><a class="btn btn-sm btn-outline-secondary" href="' . esc_url( wp_logout_url( self::$app_url ) ) . '"><i class="bi bi-box-arrow-right"></i> ' . esc_html__( 'Logout', 'product-stock-management' ) . '</a></div></div>';
+		$html .= '<div class="d-flex align-items-center gap-2"><span class="text-muted small"><i class="bi bi-person-circle"></i> ' . esc_html( PSM_Helpers::user_label( $user->ID ) ) . '</span><a class="btn btn-sm btn-outline-secondary" href="' . esc_url( wp_logout_url( self::logout_target() ) ) . '"><i class="bi bi-box-arrow-right"></i> ' . esc_html__( 'Logout', 'product-stock-management' ) . '</a></div></div>';
 
 		if ( ! current_user_can( $all[ $slug ][1] ) ) {
 			$html .= '<div class="alert alert-warning">' . esc_html__( 'You do not have permission to access this page.', 'product-stock-management' ) . '</div>';
@@ -183,42 +186,73 @@ class PSM_Frontend {
 	/* ---------- [psm_login] ---------- */
 
 	public static function shortcode_login( $atts = array() ): string {
-		$atts    = shortcode_atts( array( 'redirect' => '' ), (array) $atts, self::HOOK_LOGIN );
+		$atts    = shortcode_atts( array( 'redirect' => '', 'logout_redirect' => '' ), (array) $atts, self::HOOK_LOGIN );
 		$here    = get_permalink();
 		$app     = self::app_url();
-		$target  = $atts['redirect'] ?: ( $app ?: $here );
+		$target  = '' !== $atts['redirect'] ? $atts['redirect'] : self::login_target();
+		$shop    = class_exists( 'PSM_Settings' ) ? (string) PSM_Settings::get( 'shop_name' ) : get_bloginfo( 'name' );
 		$classes = 'psm-app';
 
 		if ( is_user_logged_in() ) {
-			$u      = wp_get_current_user();
-			$roles  = implode( ', ', array_map( static fn( $r ) => ucwords( str_replace( array( 'psm_', '_' ), array( '', ' ' ), $r ) ), (array) $u->roles ) );
-			$html   = '<div class="' . esc_attr( $classes ) . '" style="max-width:520px;margin:0 auto"><div class="card border-0 shadow-sm"><div class="card-body text-center">';
-			$html  .= '<h1 class="h5">' . esc_html__( 'You are logged in', 'product-stock-management' ) . '</h1>';
-			$html  .= '<p class="text-muted mb-1">' . esc_html( $u->display_name ) . ( $roles ? ' <span class="badge text-bg-secondary">' . esc_html( $roles ) . '</span>' : '' ) . '</p>';
-			if ( $app && current_user_can( 'psm_view_dashboard' ) ) {
-				$html .= '<a class="btn btn-primary me-1" href="' . esc_url( $app ) . '"><i class="bi bi-boxes"></i> ' . esc_html__( 'Open Stock Management', 'product-stock-management' ) . '</a>';
+			$u        = wp_get_current_user();
+			$roles    = implode( ', ', array_map( static fn( $r ) => ucwords( str_replace( array( 'psm_', '_' ), array( '', ' ' ), $r ) ), (array) $u->roles ) );
+			$logout   = '' !== $atts['logout_redirect'] ? $atts['logout_redirect'] : self::logout_target();
+			$can_open = $app && current_user_can( 'psm_view_dashboard' );
+			$html     = '<div class="' . esc_attr( $classes ) . '" style="max-width:460px;margin:2rem auto">';
+			$html    .= '<div class="card border-0 shadow text-center" style="border-radius:16px"><div class="card-body p-4 p-sm-5">';
+			$html    .= '<span class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width:60px;height:60px;background:#16a34a;color:#fff;font-size:1.6rem"><i class="bi bi-check-lg"></i></span>';
+			$html    .= '<h1 class="h5 fw-bold mb-1">' . esc_html__( 'You are logged in', 'product-stock-management' ) . '</h1>';
+			$html    .= '<p class="text-muted small mb-4">' . esc_html( $u->display_name ) . ( $roles ? ' <span class="badge text-bg-secondary align-middle">' . esc_html( $roles ) . '</span>' : '' ) . '</p>';
+			$html    .= '<div class="d-grid gap-2">';
+			if ( $can_open ) {
+				$html .= '<a class="btn btn-primary" href="' . esc_url( $app ) . '"><i class="bi bi-boxes me-1"></i>' . esc_html__( 'Open Stock Management', 'product-stock-management' ) . '</a>';
 			}
-			$html  .= '<a class="btn btn-outline-secondary' . ( $app && current_user_can( 'psm_view_dashboard' ) ? '' : ' btn-primary' ) . '" href="' . esc_url( wp_logout_url( $target ) ) . '"><i class="bi bi-box-arrow-right"></i> ' . esc_html__( 'Logout', 'product-stock-management' ) . '</a>';
-			$html  .= '</div></div></div>';
+			$html .= '<a class="btn btn-outline-secondary" href="' . esc_url( wp_logout_url( $logout ?: $target ) ) . '"><i class="bi bi-box-arrow-right me-1"></i>' . esc_html__( 'Logout', 'product-stock-management' ) . '</a>';
+			$html .= '</div></div></div></div>';
 			return $html;
 		}
 
 		$failed = isset( $_GET['psm_login'] ) && 'failed' === sanitize_key( wp_unslash( $_GET['psm_login'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$html   = '<div class="' . esc_attr( $classes ) . '" style="max-width:420px;margin:0 auto"><div class="card border-0 shadow-sm"><div class="card-body">';
-		$html  .= '<h1 class="h5 text-center">' . esc_html__( 'Stock Management', 'product-stock-management' ) . '</h1>';
+		$html   = '<div class="' . esc_attr( $classes ) . '" style="max-width:420px;margin:2rem auto">';
+		$html  .= '<div class="card border-0 shadow" style="border-radius:16px"><div class="card-body p-4 p-sm-5">';
+		$html  .= '<div class="text-center mb-4">';
+		$html  .= '<span class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width:60px;height:60px;background:#4f46e5;color:#fff;font-size:1.6rem"><i class="bi bi-boxes"></i></span>';
+		$html  .= '<h1 class="h5 fw-bold mb-1">' . esc_html( $shop ) . '</h1>';
+		$html  .= '<p class="text-muted small mb-0">' . esc_html__( 'Sign in to manage your stock', 'product-stock-management' ) . '</p>';
+		$html  .= '</div>';
 		if ( $failed ) {
-			$html .= '<div class="alert alert-danger py-2">' . esc_html__( 'Invalid username or password.', 'product-stock-management' ) . '</div>';
+			$html .= '<div class="alert alert-danger py-2 small mb-3"><i class="bi bi-exclamation-circle me-1"></i>' . esc_html__( 'Invalid username or password.', 'product-stock-management' ) . '</div>';
 		}
 		$html  .= '<form method="post" action="' . esc_url( $here ) . '">';
 		$html  .= '<input type="hidden" name="psm_login" value="1">';
 		$html  .= '<input type="hidden" name="redirect_to" value="' . esc_attr( $target ) . '">';
 		$html  .= wp_nonce_field( 'psm_frontend_login', 'psm_login_nonce', true, false );
-		$html  .= '<div class="mb-3"><label class="form-label">' . esc_html__( 'Username or email', 'product-stock-management' ) . '</label><input type="text" class="form-control" name="log" required autocomplete="username"></div>';
-		$html  .= '<div class="mb-3"><label class="form-label">' . esc_html__( 'Password', 'product-stock-management' ) . '</label><input type="password" class="form-control" name="pwd" required autocomplete="current-password"></div>';
-		$html  .= '<div class="form-check mb-3"><input type="checkbox" class="form-check-input" id="psm-remember" name="rememberme" value="1"><label class="form-check-label" for="psm-remember">' . esc_html__( 'Remember me', 'product-stock-management' ) . '</label></div>';
-		$html  .= '<button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right"></i> ' . esc_html__( 'Log in', 'product-stock-management' ) . '</button>';
+		$html  .= '<div class="mb-3"><label class="form-label small fw-semibold" for="psm-login-user">' . esc_html__( 'Username or email', 'product-stock-management' ) . '</label>';
+		$html  .= '<div class="input-group"><span class="input-group-text bg-transparent"><i class="bi bi-person"></i></span><input type="text" class="form-control" id="psm-login-user" name="log" required autocomplete="username"></div></div>';
+		$html  .= '<div class="mb-4"><label class="form-label small fw-semibold" for="psm-login-pass">' . esc_html__( 'Password', 'product-stock-management' ) . '</label>';
+		$html  .= '<div class="input-group"><span class="input-group-text bg-transparent"><i class="bi bi-lock"></i></span><input type="password" class="form-control" id="psm-login-pass" name="pwd" required autocomplete="current-password"></div></div>';
+		$html  .= '<div class="d-flex align-items-center gap-2 mb-4"><input class="form-check-input m-0" type="checkbox" id="psm-remember" name="rememberme" value="1"><label class="form-check-label small mb-0" for="psm-remember">' . esc_html__( 'Remember me', 'product-stock-management' ) . '</label></div>';
+		$html  .= '<button type="submit" class="btn btn-primary w-100 py-2 fw-semibold"><i class="bi bi-box-arrow-in-right me-1"></i>' . esc_html__( 'Log in', 'product-stock-management' ) . '</button>';
 		$html  .= '</form></div></div></div>';
 		return $html;
+	}
+
+	/** Where a front-end login should land: shortcode attribute → Shop Settings → the app page → home. */
+	private static function login_target( string $attr = '' ): string {
+		$to = '' !== $attr ? $attr : (string) PSM_Settings::get( 'frontend_login_redirect' );
+		if ( '' === $to ) {
+			$to = self::app_url();
+		}
+		return wp_validate_redirect( $to, home_url( '/' ) );
+	}
+
+	/** Where a logout should land: Shop Settings → the app page (may be empty; wp_logout_url then uses its default). */
+	public static function logout_target(): string {
+		$to = (string) PSM_Settings::get( 'frontend_logout_redirect' );
+		if ( '' === $to ) {
+			$to = self::$app_url ?: self::app_url();
+		}
+		return wp_validate_redirect( $to, '' );
 	}
 
 	private static function login_page_url( string $redirect ): string {
@@ -256,7 +290,7 @@ class PSM_Frontend {
 			wp_safe_redirect( add_query_arg( 'psm_login', 'failed', remove_query_arg( 'psm_login', $back ) ) );
 			exit;
 		}
-		$to = $redirect ? wp_validate_redirect( $redirect, home_url( '/' ) ) : ( self::app_url() ?: home_url( '/' ) );
+		$to = $redirect ? wp_validate_redirect( $redirect, home_url( '/' ) ) : self::login_target();
 		wp_safe_redirect( $to );
 		exit;
 	}

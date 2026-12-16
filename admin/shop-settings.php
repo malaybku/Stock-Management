@@ -79,3 +79,22 @@ $f   = static fn( $k ) => esc_attr( (string) $s[ $k ] );
 	</div>
 	<div class="card-footer bg-transparent text-end"><button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> <?php esc_html_e( 'Save general settings', 'product-stock-management' ); ?></button></div>
 </form>
+
+<form class="psm-settings-form card border-0 shadow-sm mb-3" data-group="frontend" novalidate>
+	<div class="card-body">
+		<h2 class="h6 mb-3"><i class="bi bi-phone"></i> <?php esc_html_e( 'Frontend app', 'product-stock-management' ); ?></h2>
+		<div class="row g-3">
+			<div class="col-12 col-md-6">
+				<label class="form-label" for="psm-set-login-redirect"><?php esc_html_e( 'After login redirect URL', 'product-stock-management' ); ?></label>
+				<input type="text" class="form-control" id="psm-set-login-redirect" name="frontend_login_redirect" value="<?php echo esc_attr( $f( 'frontend_login_redirect' ) ); ?>" placeholder="/stock">
+				<div class="form-text"><?php esc_html_e( 'Where users land after logging in on the front-end login page. A path starting with / or a full http(s) address. Leave empty to open the Stock Management app page.', 'product-stock-management' ); ?></div>
+			</div>
+			<div class="col-12 col-md-6">
+				<label class="form-label" for="psm-set-logout-redirect"><?php esc_html_e( 'After logout redirect URL', 'product-stock-management' ); ?></label>
+				<input type="text" class="form-control" id="psm-set-logout-redirect" name="frontend_logout_redirect" value="<?php echo esc_attr( $f( 'frontend_logout_redirect' ) ); ?>" placeholder="/">
+				<div class="form-text"><?php esc_html_e( 'Where users land after logging out. Leave empty to return to the app page.', 'product-stock-management' ); ?></div>
+			</div>
+		</div>
+	</div>
+	<div class="card-footer bg-transparent text-end"><button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> <?php esc_html_e( 'Save frontend settings', 'product-stock-management' ); ?></button></div>
+</form>
