@@ -144,6 +144,11 @@ class PSM_Admin_Pages {
 		echo '</nav></aside>';
 
 		echo '<main class="psm-main">';
+		if ( ! class_exists( 'PSM_BK_Plugin' ) && current_user_can( 'manage_options' ) ) {
+			echo '<div class="alert alert-warning psm-noprint"><i class="bi bi-cloud-arrow-down"></i> ' .
+				esc_html__( 'The "Product Stock Management - Data Backup" add-on is not active: Backup & Restore is unavailable. Activate or reinstall it on the Plugins screen.', 'product-stock-management' ) .
+				' <a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Open Plugins', 'product-stock-management' ) . '</a></div>';
+		}
 		$title = $pages[ $slug ][0];
 		if ( 'psm-products' === $slug ) { // the products screen has several sub-pages, each with its own title.
 			$act   = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification

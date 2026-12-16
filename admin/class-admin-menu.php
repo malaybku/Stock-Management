@@ -34,6 +34,28 @@ class PSM_Admin_Menu {
 		add_filter( 'login_redirect', array( $this, 'login_redirect' ), 10, 3 );
 		add_filter( 'admin_footer_text', array( $this, 'footer_text' ) );
 		add_action( 'admin_head', array( $this, 'hide_notices_for_restricted' ) );
+		// WordPress 7+: fires when an admin page no plugin registered is requested.
+		add_action( 'wp_admin_page_not_found', array( $this, 'page_not_found' ) );
+	}
+
+	/**
+	 * When a psm page is requested that nothing registered, the most common
+	 * cause is a missing or inactive add-on (WordPress then only shows a bare
+	 * "The requested page does not exist."). Replace it with instructions.
+	 */
+	public function page_not_found(): void {
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( 'psm-backup' !== $page || class_exists( 'PSM_BK_Plugin' ) ) {
+			return;
+		}
+		$plugins = admin_url( 'plugins.php' );
+		wp_die(
+			'<h1>' . esc_html__( 'Backup &amp; Restore is not available.', 'product-stock-management' ) . '</h1>' .
+			'<p>' . esc_html__( 'This screen is provided by the "Product Stock Management - Data Backup" add-on, which is not active on this site (or its files could not be found).', 'product-stock-management' ) . '</p>' .
+			'<p><a class="button button-primary" href="' . esc_url( $plugins ) . '">' . esc_html__( 'Open the Plugins screen', 'product-stock-management' ) . '</a></p>' .
+			'<p>' . esc_html__( 'There: activate the Data Backup add-on, or reinstall it if it is missing. If it is listed as active but you still see this message, deactivate and activate it again, or delete its folder and upload it fresh.', 'product-stock-management' ) . '</p>',
+			404
+		);
 	}
 
 	public function register_menu(): void {
