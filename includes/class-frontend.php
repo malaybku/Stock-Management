@@ -122,27 +122,38 @@ class PSM_Frontend {
 		if ( ! current_user_can( $all[ $slug ][1] ) ) {
 			$html .= '<div class="alert alert-warning">' . esc_html__( 'You do not have permission to access this page.', 'product-stock-management' ) . '</div>';
 		} else {
-			$html .= self::view( $slug );
+			$html .= self::view( $slug, $all );
 		}
 
 		$html .= '</main></div></div>';
 		return $html;
 	}
 
-	/** Renders one wp-admin view inside the frontend page. */
-	private static function view( string $slug ): string {
-		$map = array(
-			'psm-bulk'          => 'bulk-operations.php',
-			'psm-reset'         => 'reset-inventory.php',
-			'psm-docs'          => 'documentation.php',
-			'psm-activity-logs' => 'activity-logs.php',
-		);
-		$file = PSM_PATH . 'admin/' . ( $map[ $slug ] ?? str_replace( 'psm-', '', $slug ) . '.php' );
+	/**
+	 * Renders one wp-admin view inside the frontend page. Add-on pages may point
+	 * at their own view with a third element in the psm_frontend_pages entry:
+	 * an absolute view-file path or a callable that echoes the content.
+	 */
+	private static function view( string $slug, array $all ): string {
+		$custom = $all[ $slug ][2] ?? null;
 		ob_start();
-		if ( file_exists( $file ) ) {
-			include $file;
+		if ( is_callable( $custom ) ) {
+			call_user_func( $custom );
+		} elseif ( is_string( $custom ) && '' !== $custom && is_file( $custom ) ) {
+			include $custom;
 		} else {
-			echo '<div class="alert alert-info">' . esc_html__( 'This page is not available.', 'product-stock-management' ) . '</div>';
+			$map = array(
+				'psm-bulk'          => 'bulk-operations.php',
+				'psm-reset'         => 'reset-inventory.php',
+				'psm-docs'          => 'documentation.php',
+				'psm-activity-logs' => 'activity-logs.php',
+			);
+			$file = PSM_PATH . 'admin/' . ( $map[ $slug ] ?? str_replace( 'psm-', '', $slug ) . '.php' );
+			if ( file_exists( $file ) ) {
+				include $file;
+			} else {
+				echo '<div class="alert alert-info">' . esc_html__( 'This page is not available.', 'product-stock-management' ) . '</div>';
+			}
 		}
 		return (string) ob_get_clean();
 	}
