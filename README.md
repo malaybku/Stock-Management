@@ -72,6 +72,9 @@ Bootstrap 5.3 & Bootstrap Icons (MIT) · Chart.js 4.4 (MIT) · TCPDF 6.7 (LGPL-3
 - Scheduled reports rely on WP-Cron (see Email Settings for the real-cron setup).
 
 ## Changelog
+**1.4.1**
+- The `[psm_login]` form is redesigned to a clean minimal card: the **shop logo** from Shop Settings (with an initial-letter fallback) and the **shop title** at the top, a bold "Log in" heading, underline-style inputs, "Remember me" with a "Forgot?" link and a full-width teal button. The card is self-contained (no theme or Bootstrap dependency), so it looks the same on any theme.
+
 **1.4.0**
 - New **Frontend app settings** under *Shop Settings*: "After login redirect URL" and "After logout redirect URL" control where users land after using the front-end login page and the Logout button. `[psm_login]` gains matching `redirect` and `logout_redirect` attributes that override the site-wide settings. Empty values keep the previous behavior (login → app page, logout → app page).
 - The front-end **login, logged-in and access-denied cards are redesigned**: centered cards with a brand icon, icon inputs, properly spaced "Remember me", full-width buttons and rounded corners.

@@ -213,27 +213,50 @@ class PSM_Frontend {
 		}
 
 		$failed = isset( $_GET['psm_login'] ) && 'failed' === sanitize_key( wp_unslash( $_GET['psm_login'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$html   = '<div class="' . esc_attr( $classes ) . '" style="max-width:420px;margin:2rem auto">';
-		$html  .= '<div class="card border-0 shadow" style="border-radius:16px"><div class="card-body p-4 p-sm-5">';
-		$html  .= '<div class="text-center mb-4">';
-		$html  .= '<span class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width:60px;height:60px;background:#4f46e5;color:#fff;font-size:1.6rem"><i class="bi bi-boxes"></i></span>';
-		$html  .= '<h1 class="h5 fw-bold mb-1">' . esc_html( $shop ) . '</h1>';
-		$html  .= '<p class="text-muted small mb-0">' . esc_html__( 'Sign in to manage your stock', 'product-stock-management' ) . '</p>';
-		$html  .= '</div>';
+		$logo_id = class_exists( 'PSM_Settings' ) ? (int) PSM_Settings::get( 'shop_logo_id' ) : 0;
+		$logo    = $logo_id ? wp_get_attachment_image( $logo_id, array( 96, 96 ), false, array( 'class' => 'psm-login-logo', 'alt' => $shop ) ) : '';
+		$html    = '<div class="psm-app psm-login"><style>'
+			. '.psm-login-card{max-width:400px;margin:2.5rem auto;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.10);padding:2.5rem 2.25rem;font-size:15px}'
+			. '.psm-login-brand{text-align:center;margin-bottom:1.25rem}'
+			. '.psm-login-logo{width:72px;height:72px;border-radius:50%;object-fit:cover;display:inline-block}'
+			. '.psm-login-logo-fallback{width:72px;height:72px;border-radius:50%;background:#0f7f8b;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:1.75rem;font-weight:700}'
+			. '.psm-login-shop{margin-top:.75rem;font-weight:600;color:#1f2937;line-height:1.3}'
+			. '.psm-login-title{font-size:1.6rem;font-weight:700;color:#111827;margin:0 0 1.25rem}'
+			. '.psm-login-field{display:block;width:100%;border:0;border-bottom:1px solid #cfd8dc;border-radius:0;background:transparent;padding:.65rem 2px .5rem;font-size:15px;color:#111827;outline:none;box-shadow:none;margin-bottom:.35rem}'
+			. '.psm-login-field::placeholder{color:#90a4ae;opacity:1}'
+			. '.psm-login-field:focus{border-bottom-color:#0f7f8b;box-shadow:none}'
+			. '.psm-login-row{display:flex;align-items:center;justify-content:space-between;margin:.5rem 0 1.5rem;font-size:.875rem;color:#374151}'
+			. '.psm-login-row label{display:flex;align-items:center;gap:.45rem;margin:0;cursor:pointer}'
+			. '.psm-login-row input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:#0f7f8b;cursor:pointer}'
+			. '.psm-login-forgot{color:#0f7f8b;font-weight:600;text-decoration:none}'
+			. '.psm-login-forgot:hover,.psm-login-forgot:focus{color:#0b6169;text-decoration:underline}'
+			. '.psm-login-submit{display:block;width:100%;background:#0f7f8b;color:#fff;border:0;border-radius:8px;padding:.8rem 1rem;font-size:1rem;font-weight:600;cursor:pointer}'
+			. '.psm-login-submit:hover,.psm-login-submit:focus{background:#0c6a74;color:#fff}'
+			. '.psm-login-error{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:8px;padding:.6rem .75rem;font-size:.875rem;margin:0 0 1.25rem}'
+			. '</style>';
+		$html .= '<div class="psm-login-card">';
+		$html .= '<div class="psm-login-brand">';
+		if ( $logo ) {
+			$html .= $logo;
+		} else {
+			$html .= '<span class="psm-login-logo-fallback">' . esc_html( mb_substr( $shop, 0, 1 ) !== '' ? mb_strtoupper( mb_substr( $shop, 0, 1 ) ) : 'S' ) . '</span>';
+		}
+		$html .= '<div class="psm-login-shop">' . esc_html( $shop ) . '</div>';
+		$html .= '</div>';
+		$html .= '<h1 class="psm-login-title">' . esc_html__( 'Log in', 'product-stock-management' ) . '</h1>';
 		if ( $failed ) {
-			$html .= '<div class="alert alert-danger py-2 small mb-3"><i class="bi bi-exclamation-circle me-1"></i>' . esc_html__( 'Invalid username or password.', 'product-stock-management' ) . '</div>';
+			$html .= '<p class="psm-login-error">' . esc_html__( 'Invalid username or password.', 'product-stock-management' ) . '</p>';
 		}
 		$html  .= '<form method="post" action="' . esc_url( $here ) . '">';
 		$html  .= '<input type="hidden" name="psm_login" value="1">';
 		$html  .= '<input type="hidden" name="redirect_to" value="' . esc_attr( $target ) . '">';
 		$html  .= wp_nonce_field( 'psm_frontend_login', 'psm_login_nonce', true, false );
-		$html  .= '<div class="mb-3"><label class="form-label small fw-semibold" for="psm-login-user">' . esc_html__( 'Username or email', 'product-stock-management' ) . '</label>';
-		$html  .= '<div class="input-group"><span class="input-group-text bg-transparent"><i class="bi bi-person"></i></span><input type="text" class="form-control" id="psm-login-user" name="log" required autocomplete="username"></div></div>';
-		$html  .= '<div class="mb-4"><label class="form-label small fw-semibold" for="psm-login-pass">' . esc_html__( 'Password', 'product-stock-management' ) . '</label>';
-		$html  .= '<div class="input-group"><span class="input-group-text bg-transparent"><i class="bi bi-lock"></i></span><input type="password" class="form-control" id="psm-login-pass" name="pwd" required autocomplete="current-password"></div></div>';
-		$html  .= '<div class="d-flex align-items-center gap-2 mb-4"><input class="form-check-input m-0" type="checkbox" id="psm-remember" name="rememberme" value="1"><label class="form-check-label small mb-0" for="psm-remember">' . esc_html__( 'Remember me', 'product-stock-management' ) . '</label></div>';
-		$html  .= '<button type="submit" class="btn btn-primary w-100 py-2 fw-semibold"><i class="bi bi-box-arrow-in-right me-1"></i>' . esc_html__( 'Log in', 'product-stock-management' ) . '</button>';
-		$html  .= '</form></div></div></div>';
+		$html  .= '<input type="text" class="psm-login-field" id="psm-login-user" name="log" placeholder="' . esc_attr__( 'Username or email', 'product-stock-management' ) . '" required autocomplete="username">';
+		$html  .= '<input type="password" class="psm-login-field" id="psm-login-pass" name="pwd" placeholder="' . esc_attr__( 'Password', 'product-stock-management' ) . '" required autocomplete="current-password">';
+		$html  .= '<div class="psm-login-row"><label for="psm-remember"><input type="checkbox" id="psm-remember" name="rememberme" value="1">' . esc_html__( 'Remember me', 'product-stock-management' ) . '</label>';
+		$html  .= '<a class="psm-login-forgot" href="' . esc_url( wp_lostpassword_url( $here ) ) . '">' . esc_html__( 'Forgot?', 'product-stock-management' ) . '</a></div>';
+		$html  .= '<button type="submit" class="psm-login-submit">' . esc_html__( 'Log in', 'product-stock-management' ) . '</button>';
+		$html  .= '</form></div></div>';
 		return $html;
 	}
 
