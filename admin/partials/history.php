@@ -28,7 +28,7 @@ $rel   = ( 'release' === $type );
 		<h2 class="h6 mb-3"><?php echo esc_html( $htitle ); ?>
 			<?php if ( ! $all ) : ?><small class="text-muted fw-normal">— <?php echo $team ? esc_html__( "your team's transactions", 'product-stock-management' ) : esc_html__( 'your transactions', 'product-stock-management' ); ?></small><?php endif; ?></h2>
 		<form method="get" class="row g-2 mb-3">
-			<?php foreach ( $hbase as $k => $v ) : ?><input type="hidden" name="<?php echo esc_attr( $k ); ?>" value="<?php echo esc_attr( $v ); ?>"><?php endforeach; ?>
+			<?php foreach ( $hbase as $k => $v ) : ?><input type="hidden" name="<?php echo esc_attr( ! is_admin() && 'page' === $k ? 'psm_page' : $k ); ?>" value="<?php echo esc_attr( $v ); ?>"><?php endforeach; ?>
 			<div class="col-12 col-md-6 col-xl-3"><input type="search" class="form-control" name="q" value="<?php echo esc_attr( $q ); ?>" placeholder="<?php esc_attr_e( 'Product, SKU, transaction, invoice', 'product-stock-management' ); ?>"></div>
 			<div class="col-6 col-md-3 col-xl-2"><input type="date" class="form-control" name="from" value="<?php echo esc_attr( $from ); ?>" aria-label="<?php esc_attr_e( 'From date', 'product-stock-management' ); ?>"></div>
 			<div class="col-6 col-md-3 col-xl-2"><input type="date" class="form-control" name="to" value="<?php echo esc_attr( $to ); ?>" aria-label="<?php esc_attr_e( 'To date', 'product-stock-management' ); ?>"></div>
@@ -45,7 +45,7 @@ $rel   = ( 'release' === $type );
 			<?php endif; ?>
 			<div class="col-12 col-md-auto d-flex gap-2">
 				<button class="btn btn-primary"><i class="bi bi-funnel"></i> <?php esc_html_e( 'Filter', 'product-stock-management' ); ?></button>
-				<a class="btn btn-outline-secondary" href="<?php echo esc_url( add_query_arg( $hbase, admin_url( 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Reset', 'product-stock-management' ); ?></a>
+				<a class="btn btn-outline-secondary" href="<?php echo esc_url( admin_url( add_query_arg( $hbase, 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Reset', 'product-stock-management' ); ?></a>
 			</div>
 		</form>
 

@@ -72,6 +72,9 @@ Bootstrap 5.3 & Bootstrap Icons (MIT) · Chart.js 4.4 (MIT) · TCPDF 6.7 (LGPL-3
 - Scheduled reports rely on WP-Cron (see Email Settings for the real-cron setup).
 
 ## Changelog
+**1.4.6**
+- **Front-end app fixes:** the Reports filter form, the Products and Activity Logs filter forms and the "Daily activity history" filter form now submit with the front-end page variable (`psm_page`), so a report search keeps you on the Reports page (`stock/?psm_page=psm-reports&report=…`) instead of falling back to the dashboard. The history **Reset** button now links back to the front-end app page instead of wp-admin, and history pagination keeps its front-end context. wp-admin behaviour is unchanged.
+
 **1.4.5**
 - **Dashboard spacing/alignment fix:** WordPress 7.x ships its own `.card` style in wp-admin (`margin-top: 20px`, extra padding, `max-width` caps), which leaked into every plugin card. Cards sat 20px low inside their columns with double padding, the gap before "Daily activity history" was double the other gaps, and card widths were capped. The plugin now neutralises the collided properties inside its UI, so all dashboard cards align with their columns and every section gap is an even 16px — in wp-admin and the front-end app.
 

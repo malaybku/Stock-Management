@@ -13,7 +13,7 @@ $val     = static fn( $k ) => $f[ $k ] ?? '';
 ?>
 <div class="card border-0 shadow-sm mb-3 psm-noprint"><div class="card-body">
 	<form method="get" class="row g-2 align-items-end">
-		<input type="hidden" name="page" value="psm-reports">
+		<?php if ( is_admin() ) : ?><input type="hidden" name="page" value="psm-reports"><?php else : ?><input type="hidden" name="psm_page" value="psm-reports"><?php endif; ?>
 		<div class="col-12 col-lg-4"><label class="form-label"><?php esc_html_e( 'Report', 'product-stock-management' ); ?></label>
 			<select class="form-select" name="report" id="psm-report-select" required>
 				<option value=""><?php esc_html_e( 'Choose a report…', 'product-stock-management' ); ?></option>

@@ -137,7 +137,7 @@ $thr   = (float) PSM_Settings::get( 'low_stock_threshold', 10 );
 ?>
 <div class="card border-0 shadow-sm"><div class="card-body">
 	<form method="get" class="row g-2 mb-3">
-		<input type="hidden" name="page" value="psm-products">
+		<?php if ( is_admin() ) : ?><input type="hidden" name="page" value="psm-products"><?php else : ?><input type="hidden" name="psm_page" value="psm-products"><?php endif; ?>
 		<div class="col-12 col-md-6 col-xl-3"><input type="search" class="form-control" name="s" value="<?php echo esc_attr( $args['search'] ); ?>" placeholder="<?php esc_attr_e( 'Search name, SKU, barcode', 'product-stock-management' ); ?>"></div>
 		<div class="col-6 col-md-3 col-xl-2"><select class="form-select" name="cat"><option value="0"><?php esc_html_e( 'All categories', 'product-stock-management' ); ?></option>
 			<?php foreach ( $cats as $c ) : ?><option value="<?php echo esc_attr( $c->id ); ?>" <?php selected( $args['category_id'], (int) $c->id ); ?>><?php echo esc_html( $c->name ); ?></option><?php endforeach; ?></select></div>
