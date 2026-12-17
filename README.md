@@ -72,6 +72,9 @@ Bootstrap 5.3 & Bootstrap Icons (MIT) · Chart.js 4.4 (MIT) · TCPDF 6.7 (LGPL-3
 - Scheduled reports rely on WP-Cron (see Email Settings for the real-cron setup).
 
 ## Changelog
+**1.4.8**
+- **Login errors stay on the form:** a wrong username or password no longer redirects to another page. The error message (for example *"The password you entered for the username … is incorrect"*) appears inside the login card, the typed username is kept filled in, and the user can retry immediately.
+
 **1.4.7**
 - New switch under **Shop Settings → Frontend app**: *Show the "Forgot?" link on the front-end login form*. When on (default), the `[psm_login]` form shows the "Forgot?" link next to "Remember me"; when off, the link is hidden. wp-admin login is unaffected.
 

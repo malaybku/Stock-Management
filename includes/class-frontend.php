@@ -22,6 +22,9 @@ class PSM_Frontend {
 	/** @var string|null permalink of the page holding [psm_frontend] */
 	private static ?string $app_url = null;
 
+	/** @var string error message from a failed front-end login on this request */
+	private static string $login_error = '';
+
 	public static function hooks(): void {
 		add_shortcode( self::HOOK_APP, array( __CLASS__, 'shortcode_app' ) );
 		add_shortcode( self::HOOK_LOGIN, array( __CLASS__, 'shortcode_login' ) );
@@ -213,6 +216,11 @@ class PSM_Frontend {
 		}
 
 		$failed = isset( $_GET['psm_login'] ) && 'failed' === sanitize_key( wp_unslash( $_GET['psm_login'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$error  = '' !== self::$login_error ? self::$login_error : ( $failed ? __( 'Invalid username or password.', 'product-stock-management' ) : '' );
+		$user_filled = '' !== self::$login_error ? sanitize_user( wp_unslash( $_POST['log'] ?? '' ), true ) : '';
+		if ( '' !== self::$login_error && isset( $_POST['redirect_to'] ) ) {
+			$target = wp_unslash( $_POST['redirect_to'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		}
 		$logo_id = class_exists( 'PSM_Settings' ) ? (int) PSM_Settings::get( 'shop_logo_id' ) : 0;
 		$logo    = $logo_id ? wp_get_attachment_image( $logo_id, array( 96, 96 ), false, array( 'class' => 'psm-login-logo', 'alt' => $shop ) ) : '';
 		$html    = '<div class="psm-app psm-login"><style>'
@@ -244,14 +252,14 @@ class PSM_Frontend {
 		$html .= '<div class="psm-login-shop">' . esc_html( $shop ) . '</div>';
 		$html .= '</div>';
 		$html .= '<h1 class="psm-login-title">' . esc_html__( 'Log in', 'product-stock-management' ) . '</h1>';
-		if ( $failed ) {
-			$html .= '<p class="psm-login-error">' . esc_html__( 'Invalid username or password.', 'product-stock-management' ) . '</p>';
+		if ( '' !== $error ) {
+			$html .= '<p class="psm-login-error">' . esc_html( $error ) . '</p>';
 		}
 		$html  .= '<form method="post" action="' . esc_url( $here ) . '">';
 		$html  .= '<input type="hidden" name="psm_login" value="1">';
 		$html  .= '<input type="hidden" name="redirect_to" value="' . esc_attr( $target ) . '">';
 		$html  .= wp_nonce_field( 'psm_frontend_login', 'psm_login_nonce', true, false );
-		$html  .= '<input type="text" class="psm-login-field" id="psm-login-user" name="log" placeholder="' . esc_attr__( 'Username or email', 'product-stock-management' ) . '" required autocomplete="username">';
+		$html  .= '<input type="text" class="psm-login-field" id="psm-login-user" name="log" value="' . esc_attr( $user_filled ) . '" placeholder="' . esc_attr__( 'Username or email', 'product-stock-management' ) . '" required autocomplete="username">';
 		$html  .= '<input type="password" class="psm-login-field" id="psm-login-pass" name="pwd" placeholder="' . esc_attr__( 'Password', 'product-stock-management' ) . '" required autocomplete="current-password">';
 		$html  .= '<div class="psm-login-row"><label for="psm-remember"><input type="checkbox" id="psm-remember" name="rememberme" value="1">' . esc_html__( 'Remember me', 'product-stock-management' ) . '</label>';
 		if ( class_exists( 'PSM_Settings' ) ? (int) PSM_Settings::get( 'login_show_forgot', 1 ) : 1 ) {
@@ -312,9 +320,8 @@ class PSM_Frontend {
 		$user     = wp_signon( $creds, '' );
 		$redirect = isset( $_POST['redirect_to'] ) ? wp_unslash( $_POST['redirect_to'] ) : '';
 		if ( is_wp_error( $user ) ) {
-			$back = wp_get_referer() ?: home_url( '/' );
-			wp_safe_redirect( add_query_arg( 'psm_login', 'failed', remove_query_arg( 'psm_login', $back ) ) );
-			exit;
+			self::$login_error = wp_strip_all_tags( trim( preg_replace( '/<a\s[^>]*>.*?<\/a>/i', '', $user->get_error_message() ) ) );
+			return;
 		}
 		$to = $redirect ? wp_validate_redirect( $redirect, home_url( '/' ) ) : self::login_target();
 		wp_safe_redirect( $to );
