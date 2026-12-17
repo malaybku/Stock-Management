@@ -72,6 +72,9 @@ Bootstrap 5.3 & Bootstrap Icons (MIT) · Chart.js 4.4 (MIT) · TCPDF 6.7 (LGPL-3
 - Scheduled reports rely on WP-Cron (see Email Settings for the real-cron setup).
 
 ## Changelog
+**1.4.5**
+- **Dashboard spacing/alignment fix:** WordPress 7.x ships its own `.card` style in wp-admin (`margin-top: 20px`, extra padding, `max-width` caps), which leaked into every plugin card. Cards sat 20px low inside their columns with double padding, the gap before "Daily activity history" was double the other gaps, and card widths were capped. The plugin now neutralises the collided properties inside its UI, so all dashboard cards align with their columns and every section gap is an even 16px — in wp-admin and the front-end app.
+
 **1.4.4**
 - **Dashboard fix:** the chart panels ("Monthly sales overview", "User-wise entry and release", etc.) no longer overlap the "Daily activity history" section in wp-admin. The chart wrapper now has a fixed height (280px, 240px on small phones) in both wp-admin and the front-end app, so Chart.js canvases can no longer grow over the sections below.
 
