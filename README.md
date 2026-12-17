@@ -72,6 +72,9 @@ Bootstrap 5.3 & Bootstrap Icons (MIT) · Chart.js 4.4 (MIT) · TCPDF 6.7 (LGPL-3
 - Scheduled reports rely on WP-Cron (see Email Settings for the real-cron setup).
 
 ## Changelog
+**1.4.3**
+- **Reports print fix, part 2:** a pure-CSS fallback now hides *everything* except the report card at print time — the page title row (with user name and Logout), the Print/CSV/Excel/PDF buttons and all wp-admin/theme chrome can no longer appear in the printout even if the print script did not run (cached script, JavaScript off, or a browser that skips `beforeprint`).
+
 **1.4.2**
 - **Reports: printing now outputs only the report itself** (shop header, title, table and signatures) — not the whole page. The report card is isolated into a dedicated print root at print time, so wp-admin chrome, theme wrappers and the filter/export buttons can never appear in the printout, in both wp-admin and the front-end app.
 
