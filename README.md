@@ -72,6 +72,9 @@ Bootstrap 5.3 & Bootstrap Icons (MIT) · Chart.js 4.4 (MIT) · TCPDF 6.7 (LGPL-3
 - Scheduled reports rely on WP-Cron (see Email Settings for the real-cron setup).
 
 ## Changelog
+**1.4.7**
+- New switch under **Shop Settings → Frontend app**: *Show the "Forgot?" link on the front-end login form*. When on (default), the `[psm_login]` form shows the "Forgot?" link next to "Remember me"; when off, the link is hidden. wp-admin login is unaffected.
+
 **1.4.6**
 - **Front-end app fixes:** the Reports filter form, the Products and Activity Logs filter forms and the "Daily activity history" filter form now submit with the front-end page variable (`psm_page`), so a report search keeps you on the Reports page (`stock/?psm_page=psm-reports&report=…`) instead of falling back to the dashboard. The history **Reset** button now links back to the front-end app page instead of wp-admin, and history pagination keeps its front-end context. wp-admin behaviour is unchanged.
 

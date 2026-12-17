@@ -22,7 +22,7 @@ class PSM_Settings {
 			'email_subject' => 'Daily Stock Report', 'email_enabled' => 0,
 			'daily_report_enabled' => 0, 'daily_report_time' => '20:00',
 			// Frontend app.
-			'frontend_login_redirect' => '', 'frontend_logout_redirect' => '',
+			'frontend_login_redirect' => '', 'frontend_logout_redirect' => '', 'login_show_forgot' => 1,
 			// Data retention.
 			'delete_data_on_uninstall' => 0,
 		);
@@ -73,7 +73,7 @@ class PSM_Settings {
 				'email_enabled' => array( 'bool' ), 'daily_report_enabled' => array( 'bool' ), 'daily_report_time' => array( 'time' ),
 			),
 			'frontend'  => array(
-				'frontend_login_redirect' => array( 'path' ), 'frontend_logout_redirect' => array( 'path' ),
+				'frontend_login_redirect' => array( 'path' ), 'frontend_logout_redirect' => array( 'path' ), 'login_show_forgot' => array( 'bool' ),
 			),
 		);
 	}

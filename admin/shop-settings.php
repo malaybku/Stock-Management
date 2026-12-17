@@ -94,6 +94,7 @@ $f   = static fn( $k ) => esc_attr( (string) $s[ $k ] );
 				<input type="text" class="form-control" id="psm-set-logout-redirect" name="frontend_logout_redirect" value="<?php echo esc_attr( $f( 'frontend_logout_redirect' ) ); ?>" placeholder="/">
 				<div class="form-text"><?php esc_html_e( 'Where users land after logging out. Leave empty to return to the app page.', 'product-stock-management' ); ?></div>
 			</div>
+			<div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="psm-set-login-forgot" name="login_show_forgot" value="1" <?php checked( (int) $f( 'login_show_forgot' ), 1 ); ?>><label class="form-check-label" for="psm-set-login-forgot"><?php esc_html_e( 'Show the "Forgot?" link on the front-end login form', 'product-stock-management' ); ?></label></div></div>
 		</div>
 	</div>
 	<div class="card-footer bg-transparent text-end"><button class="btn btn-primary" type="submit"><i class="bi bi-check2"></i> <?php esc_html_e( 'Save frontend settings', 'product-stock-management' ); ?></button></div>

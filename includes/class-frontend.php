@@ -254,7 +254,10 @@ class PSM_Frontend {
 		$html  .= '<input type="text" class="psm-login-field" id="psm-login-user" name="log" placeholder="' . esc_attr__( 'Username or email', 'product-stock-management' ) . '" required autocomplete="username">';
 		$html  .= '<input type="password" class="psm-login-field" id="psm-login-pass" name="pwd" placeholder="' . esc_attr__( 'Password', 'product-stock-management' ) . '" required autocomplete="current-password">';
 		$html  .= '<div class="psm-login-row"><label for="psm-remember"><input type="checkbox" id="psm-remember" name="rememberme" value="1">' . esc_html__( 'Remember me', 'product-stock-management' ) . '</label>';
-		$html  .= '<a class="psm-login-forgot" href="' . esc_url( wp_lostpassword_url( $here ) ) . '">' . esc_html__( 'Forgot?', 'product-stock-management' ) . '</a></div>';
+		if ( class_exists( 'PSM_Settings' ) ? (int) PSM_Settings::get( 'login_show_forgot', 1 ) : 1 ) {
+			$html .= '<a class="psm-login-forgot" href="' . esc_url( wp_lostpassword_url( $here ) ) . '">' . esc_html__( 'Forgot?', 'product-stock-management' ) . '</a>';
+		}
+		$html  .= '</div>';
 		$html  .= '<button type="submit" class="psm-login-submit">' . esc_html__( 'Log in', 'product-stock-management' ) . '</button>';
 		$html  .= '</form></div></div>';
 		return $html;
