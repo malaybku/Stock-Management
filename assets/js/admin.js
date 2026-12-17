@@ -20,4 +20,28 @@
 			$(this).toggle(!q || $(this).text().toLowerCase().indexOf(q) > -1);
 		});
 	});
+
+	// Reports: print only the report card, never the surrounding page.
+	// On beforeprint the card moves into #psm-print-root and body gets
+	// psm-label-printing, which print.css uses to show just that root.
+	var reportPrint = { card: null, parent: null, next: null };
+	document.addEventListener('beforeprint', function () {
+		var card = document.querySelector('.psm-report-print');
+		if (!card || document.body.classList.contains('psm-label-printing')) { return; }
+		var root = document.getElementById('psm-print-root');
+		if (!root) {
+			root = document.createElement('div');
+			root.id = 'psm-print-root';
+			document.body.appendChild(root);
+		}
+		reportPrint = { card: card, parent: card.parentNode, next: card.nextSibling };
+		root.appendChild(card);
+		document.body.classList.add('psm-label-printing');
+	});
+	document.addEventListener('afterprint', function () {
+		if (!reportPrint.card) { return; }
+		reportPrint.parent.insertBefore(reportPrint.card, reportPrint.next);
+		reportPrint = { card: null, parent: null, next: null };
+		document.body.classList.remove('psm-label-printing');
+	});
 })(jQuery);

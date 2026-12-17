@@ -72,6 +72,9 @@ Bootstrap 5.3 & Bootstrap Icons (MIT) · Chart.js 4.4 (MIT) · TCPDF 6.7 (LGPL-3
 - Scheduled reports rely on WP-Cron (see Email Settings for the real-cron setup).
 
 ## Changelog
+**1.4.2**
+- **Reports: printing now outputs only the report itself** (shop header, title, table and signatures) — not the whole page. The report card is isolated into a dedicated print root at print time, so wp-admin chrome, theme wrappers and the filter/export buttons can never appear in the printout, in both wp-admin and the front-end app.
+
 **1.4.1**
 - The `[psm_login]` form is redesigned to a clean minimal card: the **shop logo** from Shop Settings (with an initial-letter fallback) and the **shop title** at the top, a bold "Log in" heading, underline-style inputs, "Remember me" with a "Forgot?" link and a full-width teal button. The card is self-contained (no theme or Bootstrap dependency), so it looks the same on any theme.
 
