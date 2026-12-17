@@ -72,6 +72,9 @@ Bootstrap 5.3 & Bootstrap Icons (MIT) · Chart.js 4.4 (MIT) · TCPDF 6.7 (LGPL-3
 - Scheduled reports rely on WP-Cron (see Email Settings for the real-cron setup).
 
 ## Changelog
+**1.4.4**
+- **Dashboard fix:** the chart panels ("Monthly sales overview", "User-wise entry and release", etc.) no longer overlap the "Daily activity history" section in wp-admin. The chart wrapper now has a fixed height (280px, 240px on small phones) in both wp-admin and the front-end app, so Chart.js canvases can no longer grow over the sections below.
+
 **1.4.3**
 - **Reports print fix, part 2:** a pure-CSS fallback now hides *everything* except the report card at print time — the page title row (with user name and Logout), the Print/CSV/Excel/PDF buttons and all wp-admin/theme chrome can no longer appear in the printout even if the print script did not run (cached script, JavaScript off, or a browser that skips `beforeprint`).
 

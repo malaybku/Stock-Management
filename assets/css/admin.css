@@ -36,8 +36,8 @@ body.psm-page #wpfooter{display:none}
 
 .psm-app .card{border-radius:.75rem}
 .psm-app .psm-icon{display:inline-flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;border-radius:.6rem;font-size:1.05rem;flex:0 0 auto}
-.psm-app .psm-chart{position:relative;height:280px;width:100%}
-.psm-app .psm-chart canvas{max-width:100%}
+.psm-chart{position:relative;height:280px;width:100%}
+.psm-chart canvas{max-width:100%}
 .psm-app .psm-tile:hover{box-shadow:0 .5rem 1rem rgba(15,23,42,.12)!important}
 .psm-app .form-label{font-size:.8rem;font-weight:600;color:#475569;margin-bottom:.25rem}
 .psm-app input.form-control,.psm-app select.form-select,.psm-app textarea.form-control{box-shadow:none;min-height:2.4rem;max-width:100%}
@@ -52,4 +52,4 @@ body.psm-page #wpfooter{display:none}
 .psm-app .psm-suggest .list-group-item.active-item,.psm-app .psm-suggest .list-group-item:hover{background:#eef2ff}
 .psm-app .psm-many-list{max-height:260px;overflow:auto}
 .psm-app .alert ul{margin-bottom:0;padding-left:1.1rem}
-@media(max-width:575.98px){.psm-app .btn{min-height:2.5rem}.psm-app .psm-chart{height:240px}}
+@media(max-width:575.98px){.psm-app .btn{min-height:2.5rem}.psm-chart{height:240px}}
