@@ -41,7 +41,7 @@ $pages = (int) ceil( $total / $per );
 ?>
 <div class="card border-0 shadow-sm"><div class="card-body">
 	<form method="get" class="row g-2 mb-3">
-		<input type="hidden" name="page" value="psm-activity-logs">
+		<?php if ( is_admin() ) : ?><input type="hidden" name="page" value="psm-activity-logs"><?php else : ?><input type="hidden" name="psm_page" value="psm-activity-logs"><?php endif; ?>
 		<div class="col-12 col-md-6 col-xl-3"><input type="search" class="form-control" name="q" value="<?php echo esc_attr( $q ); ?>" placeholder="<?php esc_attr_e( 'Search description', 'product-stock-management' ); ?>"></div>
 		<div class="col-6 col-md-3 col-xl-2"><select class="form-select" name="user"><option value="0"><?php esc_html_e( 'All users', 'product-stock-management' ); ?></option><?php foreach ( $users as $u ) : ?><option value="<?php echo esc_attr( $u->ID ); ?>" <?php selected( $user, (int) $u->ID ); ?>><?php echo esc_html( $u->label ); ?></option><?php endforeach; ?></select></div>
 		<div class="col-6 col-md-3 col-xl-2"><select class="form-select" name="type"><option value=""><?php esc_html_e( 'All activities', 'product-stock-management' ); ?></option><?php foreach ( $types as $t ) : ?><option value="<?php echo esc_attr( $t ); ?>" <?php selected( $type, $t ); ?>><?php echo esc_html( str_replace( '_', ' ', $t ) ); ?></option><?php endforeach; ?></select></div>

@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name:       Product Stock Management System
- * Plugin URI:        https://wpfreelance.in
+ * Plugin URI:        https://malayphotography.in/
  * Description:       Complete inventory management: products, stock entry/release ledger, reports, invoices, labels, import/export, daily email reports and OTP-protected reset.
- * Version:           1.1.0
+ * Version:           1.4.10
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Malay Karmakar
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PSM_VERSION', '1.1.0' );
+define( 'PSM_VERSION', '1.4.10' );
 define( 'PSM_DB_VERSION', '1.1.0' );
 define( 'PSM_FILE', __FILE__ );
 define( 'PSM_PATH', plugin_dir_path( __FILE__ ) );
@@ -24,7 +24,7 @@ define( 'PSM_SLUG', 'product-stock-management' );
 $psm_includes = array(
 	'class-database', 'class-roles', 'class-permissions', 'class-settings',
 	'class-audit-log', 'class-activator', 'class-deactivator',
-	'class-helpers', 'class-transactions', 'class-products', 'class-categories', 'class-users', 'class-stock-entry', 'class-stock-release', 'class-dashboard', 'class-reports', 'class-pdf', 'class-exporter', 'class-print', 'class-import-export', 'class-email', 'class-cron', 'class-otp', 'class-reset',
+	'class-helpers', 'class-transactions', 'class-products', 'class-categories', 'class-users', 'class-stock-entry', 'class-stock-release', 'class-dashboard', 'class-reports', 'class-pdf', 'class-exporter', 'class-print', 'class-import-export', 'class-email', 'class-cron', 'class-otp', 'class-reset', 'class-frontend',
 );
 foreach ( $psm_includes as $psm_file ) {
 	require_once PSM_PATH . 'includes/' . $psm_file . '.php';
@@ -51,12 +51,14 @@ final class PSM_Plugin {
 			( new PSM_Admin_Menu() )->hooks();
 			( new PSM_Admin_Pages() )->hooks();
 		}
+		PSM_Frontend::hooks();
 		PSM_Audit_Log::hooks();
 		PSM_Products::hooks();
 		PSM_Categories::hooks();
 		PSM_Users::hooks();
 		PSM_Stock_Entry::hooks();
 		PSM_Stock_Release::hooks();
+		PSM_Transactions::hooks();
 		PSM_Dashboard::hooks();
 		PSM_Reports::hooks();
 		PSM_Exporter::hooks();

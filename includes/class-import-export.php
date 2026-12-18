@@ -23,8 +23,11 @@ class PSM_Import_Export {
 	public static function types(): array {
 		return array(
 			'products'      => __( 'Products (with opening stock for new products)', 'product-stock-management' ),
+			'categories'    => __( 'Product categories', 'product-stock-management' ),
 			'opening_stock' => __( 'Opening stock for existing products', 'product-stock-management' ),
 			'stock_entries' => __( 'Stock entries (incoming stock)', 'product-stock-management' ),
+			'stock_releases' => __( 'Stock releases (sales, internal use, damage)', 'product-stock-management' ),
+			'shop_settings' => __( 'Shop settings (Setting / Value rows)', 'product-stock-management' ),
 		);
 	}
 
@@ -60,6 +63,27 @@ class PSM_Import_Export {
 					'reference_no'   => array( 'Reference / challan no.', false, array( 'reference', 'referenceno', 'challan', 'challanno', 'invoice' ) ),
 					'notes'          => array( 'Notes', false, array( 'notes', 'remarks', 'note' ) ),
 				);
+			case 'categories':
+				return array(
+					'name' => array( 'Category name', true, array( 'name', 'category', 'categoryname', 'title', 'group' ) ),
+				);
+			case 'stock_releases':
+				return array(
+					'sku'           => array( 'SKU / code', true, array( 'sku', 'code', 'productcode', 'itemcode' ) ),
+					'quantity'      => array( 'Quantity released', true, array( 'quantity', 'qty', 'quantityreleased', 'released' ) ),
+					'release_type'  => array( 'Release type (sale / internal use / damage / other)', false, array( 'releasetype', 'type', 'reason', 'purpose' ) ),
+					'selling_price' => array( 'Selling price (unit)', false, array( 'sellingprice', 'price', 'unitprice', 'rate', 'saleprice' ) ),
+					'release_date'  => array( 'Release date', false, array( 'releasedate', 'date', 'saledate' ) ),
+					'customer'      => array( 'Customer', false, array( 'customer', 'customername', 'buyer', 'client' ) ),
+					'payment_method' => array( 'Payment method (cash / upi / card / bank transfer / credit / other)', false, array( 'paymentmethod', 'payment', 'paidby', 'paidvia' ) ),
+					'reference_no'  => array( 'Reference / bill no.', false, array( 'reference', 'referenceno', 'billno', 'bill' ) ),
+					'notes'         => array( 'Notes', false, array( 'notes', 'remarks', 'note' ) ),
+				);
+			case 'shop_settings':
+				return array(
+					'setting' => array( 'Setting', true, array( 'setting', 'key', 'option', 'name', 'settingname' ) ),
+					'value'   => array( 'Value', true, array( 'value', 'val', 'data', 'settingvalue' ) ),
+				);
 		}
 		return array();
 	}
@@ -87,6 +111,61 @@ class PSM_Import_Export {
 			}
 		}
 		return $map;
+	}
+
+	/**
+	 * Files exported from this plugin start with a title (and possibly a date-range)
+	 * row before the real header row, and may end with a totals row. Locate the real
+	 * header row so such files can be imported straight back; -1 when none matches.
+	 */
+	public static function locate_header( string $type, array $rows ): int {
+		$required = 0;
+		foreach ( self::fields( $type ) as $def ) {
+			if ( $def[1] ) {
+				++$required;
+			}
+		}
+		$limit = min( 5, count( $rows ) - 1 );
+		for ( $i = 0; $i < $limit; $i++ ) {
+			$map     = self::detect_mapping( $type, $rows[ $i ] );
+			$matched = count( array_filter( $map, static fn( $v ) => '' !== $v ) );
+			if ( $matched >= 2 || ( $required && $matched >= $required ) ) {
+				return $i;
+			}
+		}
+		return -1;
+	}
+
+	/** Known setting keys for the shop-settings import: norm(key) => key. */
+	public static function setting_keys(): array {
+		static $keys = null;
+		if ( null === $keys ) {
+			$keys = array();
+			foreach ( array_keys( PSM_Settings::defaults() ) as $k ) {
+				$keys[ self::norm( $k ) ] = $k;
+			}
+		}
+		return $keys;
+	}
+
+	/** Cast an imported settings value to the type the key expects; null when invalid. */
+	public static function setting_value( string $key, string $value ) {
+		$int_keys  = array( 'shop_logo_id', 'signature_id', 'low_stock_threshold', 'default_tax_percent', 'per_page' );
+		$bool_keys = array( 'signature_enabled', 'email_enabled', 'daily_report_enabled', 'delete_data_on_uninstall' );
+		if ( in_array( $key, $int_keys, true ) ) {
+			$n = self::to_num( $value );
+			return ( null === $n || $n < 0 ) ? null : (string) (int) $n;
+		}
+		if ( in_array( $key, $bool_keys, true ) ) {
+			return in_array( strtolower( trim( $value ) ), array( '1', 'on', 'yes', 'true', 'enabled' ), true ) ? '1' : '0';
+		}
+		if ( 'date_format' === $key ) {
+			return isset( PSM_Settings::date_formats()[ trim( $value ) ] ) ? trim( $value ) : null;
+		}
+		if ( 'daily_report_time' === $key || 'time_format' === $key ) {
+			return preg_match( '/^\d{1,2}:\d{2}$/', trim( $value ) ) ? trim( $value ) : null;
+		}
+		return trim( $value );
 	}
 
 	/* ---------- File reading ---------- */
@@ -195,6 +274,11 @@ class PSM_Import_Export {
 			$ids = $wpdb->get_col( 'SELECT DISTINCT product_id FROM ' . PSM_Database::table( 'stock_transactions' ) ); // phpcs:ignore WordPress.DB.PreparedSQL
 			$ctx['history'] = array_fill_keys( array_map( 'intval', (array) $ids ), true );
 		}
+		if ( 'categories' === $type ) {
+			foreach ( (array) $wpdb->get_results( 'SELECT id, slug FROM ' . PSM_Database::table( 'categories' ) ) as $c ) { // phpcs:ignore WordPress.DB.PreparedSQL
+				$ctx['slugs'][ strtolower( $c->slug ) ] = (int) $c->id;
+			}
+		}
 		return $ctx;
 	}
 
@@ -253,6 +337,51 @@ class PSM_Import_Export {
 			return $out;
 		}
 
+		if ( 'categories' === $type ) {
+			$name = $get( 'name' );
+			if ( '' === $name ) {
+				$out['errors'][] = 'Category name is required';
+				return $out;
+			}
+			$slug = sanitize_title( $name );
+			if ( '' === $slug ) {
+				$out['errors'][] = sprintf( 'Category name "%s" has no usable slug', $name );
+				return $out;
+			}
+			if ( isset( $ctx['slugs'][ $slug ] ) || isset( $ctx['seen'][ $slug ] ) ) {
+				$out['status']   = 'duplicate';
+				$out['errors'][] = 'Category already exists';
+				return $out;
+			}
+			$ctx['seen'][ $slug ] = true;
+			$out['status']        = 'new';
+			$out['data']          = array( 'name' => $name, 'slug' => $slug );
+			return $out;
+		}
+
+		if ( 'shop_settings' === $type ) {
+			$raw_key   = $get( 'setting' );
+			$known     = self::setting_keys();
+			$key       = $known[ self::norm( $raw_key ) ] ?? '';
+			if ( '' === $key ) {
+				$out['errors'][] = sprintf( 'Unknown setting "%s"', $raw_key );
+				return $out;
+			}
+			$value = self::setting_value( $key, $get( 'value' ) );
+			if ( null === $value ) {
+				$out['errors'][] = sprintf( 'Value "%s" is not valid for "%s"', $get( 'value' ), $key );
+				return $out;
+			}
+			if ( isset( $ctx['seen'][ $key ] ) ) {
+				$out['errors'][] = sprintf( 'Setting "%s" is repeated in the file (first on row %d)', $key, $ctx['seen'][ $key ] );
+				return $out;
+			}
+			$ctx['seen'][ $key ] = (int) ( $ctx['row'] ?? 0 );
+			$out['status']       = 'new';
+			$out['data']         = array( $key => $value );
+			return $out;
+		}
+
 		// Both remaining types identify the product by SKU.
 		$sku = $get( 'sku' );
 		if ( '' === $sku ) {
@@ -278,6 +407,57 @@ class PSM_Import_Export {
 			}
 			$ctx['seen'][ $prod['id'] ] = true;
 			return array( 'status' => 'new', 'data' => array( 'id' => $prod['id'], 'quantity' => $qty ), 'errors' => array() );
+		}
+
+		if ( 'stock_releases' === $type ) {
+			if ( 'active' !== $prod['status'] ) {
+				$out['errors'][] = sprintf( 'Product "%s" is inactive', $sku );
+			}
+			$price = null;
+			if ( '' !== $get( 'selling_price' ) ) {
+				$price = self::to_num( $get( 'selling_price' ) );
+				if ( null === $price || $price < 0 ) {
+					$out['errors'][] = 'Selling price is not a valid number';
+				}
+			}
+			$norm = static fn( string $v ): string => preg_replace( '/[^a-z0-9]/', '', strtolower( $v ) );
+			$type_map = array( 'sale' => 'sale', 'internaluse' => 'internal_use', 'damage' => 'damage', 'other' => 'other' );
+			$r_type   = 'sale';
+			if ( '' !== $get( 'release_type' ) ) {
+				$r_type = $type_map[ $norm( $get( 'release_type' ) ) ] ?? '';
+				if ( '' === $r_type ) {
+					$out['errors'][] = sprintf( 'Release type "%s" is not recognised (use sale, internal use, damage or other)', $get( 'release_type' ) );
+				}
+			}
+			$pay_map  = array( 'cash' => 'cash', 'upi' => 'upi', 'card' => 'card', 'banktransfer' => 'bank_transfer', 'credit' => 'credit', 'other' => 'other' );
+			$pay      = null;
+			if ( '' !== $get( 'payment_method' ) ) {
+				$pay = $pay_map[ $norm( $get( 'payment_method' ) ) ] ?? '';
+				if ( '' === $pay ) {
+					$out['errors'][] = sprintf( 'Payment method "%s" is not recognised', $get( 'payment_method' ) );
+				}
+			}
+			$date = current_time( 'Y-m-d' );
+			if ( '' !== $get( 'release_date' ) ) {
+				$date = self::parse_date( $get( 'release_date' ) );
+				if ( null === $date ) {
+					$out['errors'][] = sprintf( 'Release date "%s" is not a recognised date', $get( 'release_date' ) );
+				} elseif ( $date > current_time( 'Y-m-d' ) ) {
+					$out['errors'][] = 'Release date is in the future';
+				}
+			}
+			if ( $out['errors'] ) {
+				return $out;
+			}
+			return array(
+				'status' => 'new',
+				'errors' => array(),
+				'data'   => array(
+					'product_id' => $prod['id'], 'quantity' => $qty, 'unit_price' => null === $price ? null : round( $price, 2 ), 'date' => $date,
+					'release_type' => $r_type, 'payment_method' => $pay, 'customer' => mb_substr( $get( 'customer' ), 0, 190 ),
+					'reference' => mb_substr( $get( 'reference_no' ), 0, 100 ), 'notes' => sanitize_textarea_field( $get( 'notes' ) ),
+				),
+			);
 		}
 
 		// stock_entries.
@@ -403,6 +583,18 @@ class PSM_Import_Export {
 		if ( count( $rows ) < 2 ) {
 			PSM_Helpers::json_error( __( 'The file needs a header row and at least one data row.', 'product-stock-management' ) );
 		}
+
+		// Tolerate files exported from this plugin: skip the title / date-range rows
+		// above the real header row and a trailing totals row.
+		$h = self::locate_header( $type, $rows );
+		if ( $h > 0 ) {
+			$rows = array_slice( $rows, $h );
+			$last = count( $rows ) - 1;
+			if ( isset( $rows[ $last ][0] ) && 'total' === self::norm( (string) $rows[ $last ][0] ) ) {
+				array_pop( $rows );
+			}
+		}
+
 		$headers = array_slice( array_shift( $rows ), 0, 60 );
 		if ( count( $rows ) > self::MAX_ROWS ) {
 			PSM_Helpers::json_error( sprintf( __( 'Too many rows (limit %s). Split the file.', 'product-stock-management' ), number_format_i18n( self::MAX_ROWS ) ) );
@@ -547,6 +739,45 @@ class PSM_Import_Export {
 			return $r;
 		}
 
+		if ( 'shop_settings' === $type ) {
+			$values = array();
+			foreach ( $ready as $p ) {
+				$values += $p['data'];
+			}
+			if ( $values && ! PSM_Settings::update( $values ) ) {
+				$r['failed'] += count( $ready );
+				$r['errors'][] = array( 'row' => $offset + 2, 'messages' => array( __( 'Database error while saving settings.', 'product-stock-management' ) ) );
+				return $r;
+			}
+			$r['ok'] = count( $ready );
+			return $r;
+		}
+
+		if ( 'stock_releases' === $type ) {
+			$groups = array();
+			foreach ( $ready as $rowno => $p ) {
+				$d = $p['data'];
+				$groups[ $d['date'] . '|' . $d['release_type'] . '|' . $d['customer'] . '|' . ( $d['payment_method'] ?? '' ) . '|' . $d['reference'] ][] = array( 'row' => $rowno, 'p' => $p );
+			}
+			foreach ( $groups as $gkey => $items ) {
+				$d0     = $items[0]['p']['data'];
+				$lines  = array_map( static fn( $it ) => array( 'product_id' => $it['p']['data']['product_id'], 'quantity' => $it['p']['data']['quantity'], 'unit_price' => $it['p']['data']['unit_price'], 'row' => $it['row'] ), $items );
+				$common = array(
+					'txn_date' => $d0['date'], 'release_type' => $d0['release_type'], 'payment_method' => $d0['payment_method'],
+					'customer_id' => PSM_Transactions::resolve_party( 'customers', $d0['customer'] ),
+					'reference_no' => $d0['reference'], 'notes' => $d0['notes'] ?: 'Imported from ' . $token,
+				);
+				$res = PSM_Transactions::record_batch( 'release', $lines, $common, substr( hash( 'sha256', $token . '|' . $offset . '|' . $gkey ), 0, 24 ) );
+				if ( is_wp_error( $res ) ) {
+					$r['failed'] += count( $items );
+					$r['errors'][] = array( 'row' => $items[0]['row'], 'messages' => array_merge( array( $res->get_error_message() ), array_map( 'strval', (array) $res->get_error_data() ) ) );
+				} else {
+					$r['ok'] += count( $items );
+				}
+			}
+			return $r;
+		}
+
 		if ( 'stock_entries' === $type ) {
 			$groups = array();
 			foreach ( $ready as $rowno => $p ) {
@@ -575,6 +806,8 @@ class PSM_Import_Export {
 		foreach ( $ready as $rowno => $p ) {
 			if ( 'opening_stock' === $type ) {
 				$ok = self::set_opening_stock( (int) $p['data']['id'], (float) $p['data']['quantity'] );
+			} elseif ( 'categories' === $type ) {
+				$ok = PSM_Products::get_or_create_category( (string) $p['data']['name'] );
 			} elseif ( 'update' === $p['status'] ) {
 				$ok = self::update_product( $p['data'] );
 			} else {
@@ -638,8 +871,11 @@ class PSM_Import_Export {
 		}
 		$samples = array(
 			'products'      => array( array( 'Name', 'SKU', 'Barcode', 'Category', 'Unit', 'Purchase price', 'Selling price', 'Opening stock', 'Minimum stock', 'Description', 'Status' ), array( 'Cold drink 600ml', 'CD-600', '8901234567890', 'Beverages', 'Bottle', '32', '45', '100', '20', 'Chilled soft drink', 'active' ), array( 'Mango juice 200ml', 'MJ-200', '', 'Beverages', 'Packet', '14', '20', '60', '10', '', 'active' ) ),
+			'categories'    => array( array( 'Category name' ), array( 'Beverages' ), array( 'Dairy' ) ),
 			'opening_stock' => array( array( 'SKU', 'Quantity' ), array( 'CD-600', '100' ), array( 'MJ-200', '60' ) ),
 			'stock_entries' => array( array( 'SKU', 'Quantity', 'Purchase price', 'Entry date', 'Supplier', 'Reference', 'Notes' ), array( 'CD-600', '50', '32', current_time( 'Y-m-d' ), 'ABC Traders', 'CH-1001', '' ), array( 'MJ-200', '24', '14', current_time( 'Y-m-d' ), 'ABC Traders', 'CH-1001', '' ) ),
+			'stock_releases' => array( array( 'SKU', 'Quantity', 'Release type', 'Selling price', 'Release date', 'Customer', 'Payment method', 'Reference', 'Notes' ), array( 'CD-600', '2', 'Sale', '45', current_time( 'Y-m-d' ), 'Walk-in customer', 'Cash', '', '' ), array( 'MJ-200', '1', 'Sale', '20', current_time( 'Y-m-d' ), 'Rahul', 'UPI', '', '' ) ),
+			'shop_settings' => array( array( 'Setting', 'Value' ), array( 'shop_name', 'My Shop' ), array( 'shop_phone', '9876543210' ), array( 'currency_symbol', '₹' ), array( 'date_format', 'd-m-Y' ), array( 'low_stock_threshold', '10' ) ),
 		);
 		while ( ob_get_level() > 0 ) {
 			ob_end_clean();

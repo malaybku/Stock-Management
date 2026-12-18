@@ -12,6 +12,7 @@ class PSM_Admin_Pages {
 		'psm-stock-release'  => 'bi-box-arrow-up',
 		'psm-bulk'           => 'bi-layers',
 		'psm-reports'        => 'bi-graph-up-arrow',
+		'psm-history'        => 'bi-clock-history',
 		'psm-labels'         => 'bi-upc-scan',
 		'psm-import-export'  => 'bi-arrow-left-right',
 		'psm-shop-settings'  => 'bi-gear',
@@ -115,6 +116,7 @@ class PSM_Admin_Pages {
 		$map  = array(
 			'psm-bulk' => 'bulk-operations.php', 'psm-reset' => 'reset-inventory.php',
 			'psm-docs' => 'documentation.php', 'psm-activity-logs' => 'activity-logs.php',
+			'psm-history' => 'history-page.php',
 		);
 		$file = PSM_PATH . 'admin/' . ( $map[ $slug ] ?? str_replace( 'psm-', '', $slug ) . '.php' );
 		$user = wp_get_current_user();
@@ -144,6 +146,11 @@ class PSM_Admin_Pages {
 		echo '</nav></aside>';
 
 		echo '<main class="psm-main">';
+		if ( ! class_exists( 'PSM_BK_Plugin' ) && current_user_can( 'manage_options' ) ) {
+			echo '<div class="alert alert-warning psm-noprint"><i class="bi bi-cloud-arrow-down"></i> ' .
+				esc_html__( 'The "Product Stock Management - Data Backup" add-on is not active: Backup & Restore is unavailable. Activate or reinstall it on the Plugins screen.', 'product-stock-management' ) .
+				' <a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">' . esc_html__( 'Open Plugins', 'product-stock-management' ) . '</a></div>';
+		}
 		$title = $pages[ $slug ][0];
 		if ( 'psm-products' === $slug ) { // the products screen has several sub-pages, each with its own title.
 			$act   = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
@@ -159,7 +166,7 @@ class PSM_Admin_Pages {
 			$title = __( 'Edit User', 'product-stock-management' );
 		}
 		echo '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 psm-noprint"><h1 class="h4 mb-0 fw-semibold">' . esc_html( $title ) . '</h1>';
-		echo '<span class="text-muted small"><i class="bi bi-person-circle"></i> ' . esc_html( PSM_Helpers::user_label( $user->ID ) ) . '</span></div>';
+		echo '<div class="d-flex align-items-center gap-2"><span class="text-muted small"><i class="bi bi-person-circle"></i> ' . esc_html( PSM_Helpers::user_label( $user->ID ) ) . '</span><a class="btn btn-sm btn-outline-secondary" href="' . esc_url( wp_logout_url( (string) PSM_Settings::get( 'frontend_logout_redirect' ) ) ) . '"><i class="bi bi-box-arrow-right"></i> ' . esc_html__( 'Logout', 'product-stock-management' ) . '</a></div></div>';
 
 		if ( file_exists( $file ) ) {
 			require $file;

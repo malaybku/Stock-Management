@@ -11,6 +11,12 @@ body.psm-page,.psm-app{background:#fff!important;margin:0!important}
 .psm-report-table thead{display:table-header-group}
 .psm-signatures{page-break-inside:avoid}
 
+/* Reports: print only the report card, even if the print script did not run
+   (JS off, beforeprint unsupported or the script was served from cache). */
+body:has(.psm-report-print) *{visibility:hidden!important}
+body:has(.psm-report-print) .psm-report-print,body:has(.psm-report-print) .psm-report-print *{visibility:visible!important}
+body:has(.psm-report-print) .psm-report-print{position:absolute;left:0;top:0;width:100%;margin:0!important}
+
 /* Product labels: the generator copies its sheet into #psm-print-root and prints only that. */
 #psm-print-root{display:none}
 body.psm-label-printing > *:not(#psm-print-root){display:none!important}
