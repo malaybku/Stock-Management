@@ -153,6 +153,7 @@ class PSM_Frontend {
 				'psm-reset'         => 'reset-inventory.php',
 				'psm-docs'          => 'documentation.php',
 				'psm-activity-logs' => 'activity-logs.php',
+				'psm-history'       => 'history-page.php',
 			);
 			$file = PSM_PATH . 'admin/' . ( $map[ $slug ] ?? str_replace( 'psm-', '', $slug ) . '.php' );
 			if ( file_exists( $file ) ) {
@@ -181,6 +182,7 @@ class PSM_Frontend {
 			'psm-user-add'       => 'bi-person-plus',
 			'psm-reset'          => 'bi-exclamation-triangle',
 			'psm-activity-logs'  => 'bi-clock-history',
+			'psm-history'        => 'bi-clock-history',
 			'psm-docs'           => 'bi-book',
 			'psm-backup'         => 'bi-cloud-arrow-down',
 		);

@@ -13,6 +13,7 @@ class PSM_Admin_Menu {
 			'psm-stock-release'  => array( __( 'Stock Release', 'product-stock-management' ), 'psm_stock_release' ),
 			'psm-bulk'           => array( __( 'Bulk Operations', 'product-stock-management' ), 'psm_bulk_operations' ),
 			'psm-reports'        => array( __( 'Reports', 'product-stock-management' ), 'psm_view_reports' ),
+			'psm-history'        => array( __( 'Daily activity history', 'product-stock-management' ), 'psm_view_dashboard' ),
 			'psm-labels'         => array( __( 'Labels', 'product-stock-management' ), 'psm_print' ),
 			'psm-import-export'  => array( __( 'Import / Export', 'product-stock-management' ), 'psm_import_export' ),
 			'psm-shop-settings'  => array( __( 'Shop Settings', 'product-stock-management' ), 'psm_manage_settings' ),

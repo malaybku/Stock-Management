@@ -60,4 +60,5 @@ $cards = array(
 $htype  = '';
 $hbase  = array( 'page' => 'psm-dashboard' );
 $htitle = __( 'Daily activity history', 'product-stock-management' );
+$hist_mode = 'dash';
 require PSM_PATH . 'admin/partials/history.php';

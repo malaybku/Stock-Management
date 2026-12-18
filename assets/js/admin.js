@@ -21,6 +21,45 @@
 		});
 	});
 
+	// Daily activity history: AJAX pagination (wp-admin and the front-end app).
+	$(document).on('click', '#psm-history [data-psm-page]', function (e) {
+		e.preventDefault();
+		var $box = $('#psm-history'), $btn = $(this);
+		var page = String($btn.data('psm-page') || '');
+		if (!page || $box.data('psm-loading') || $btn.closest('.page-item').hasClass('disabled') || $btn.closest('.page-item').hasClass('active')) { return; }
+		var A = window.PSM || {};
+		if (!A.ajax_url || !A.nonce) { return; }
+		var $form = $box.find('form').first();
+		var val = function (name) { var $el = $form.find('[name="' + name + '"]'); return $el.length ? String($el.val() || '') : ''; };
+		$box.data('psm-loading', 1);
+		$box.css('opacity', 0.6);
+		$.post(A.ajax_url, {
+			action: 'psm_history_page',
+			nonce: A.nonce,
+			paged: page,
+			q: val('q'),
+			from: val('from'),
+			to: val('to'),
+			type: val('type'),
+			user: val('user')
+		}).done(function (r) {
+			if (r && r.success && r.data) {
+				$box.find('tbody').html(r.data.tbody);
+				$box.find('.psm-hist-pager').html(r.data.pager);
+				if ('replaceState' in window.history) {
+					window.history.replaceState({}, '', (function () {
+						var u = new URL(window.location.href);
+						u.searchParams.set('paged', page);
+						return u.toString();
+					})());
+				}
+			}
+		}).always(function () {
+			$box.removeData('psm-loading');
+			$box.css('opacity', 1);
+		});
+	});
+
 	// Reports: print only the report card, never the surrounding page.
 	// On beforeprint the card moves into #psm-print-root and body gets
 	// psm-label-printing, which print.css uses to show just that root.

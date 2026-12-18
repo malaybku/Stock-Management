@@ -12,6 +12,7 @@ class PSM_Admin_Pages {
 		'psm-stock-release'  => 'bi-box-arrow-up',
 		'psm-bulk'           => 'bi-layers',
 		'psm-reports'        => 'bi-graph-up-arrow',
+		'psm-history'        => 'bi-clock-history',
 		'psm-labels'         => 'bi-upc-scan',
 		'psm-import-export'  => 'bi-arrow-left-right',
 		'psm-shop-settings'  => 'bi-gear',
@@ -115,6 +116,7 @@ class PSM_Admin_Pages {
 		$map  = array(
 			'psm-bulk' => 'bulk-operations.php', 'psm-reset' => 'reset-inventory.php',
 			'psm-docs' => 'documentation.php', 'psm-activity-logs' => 'activity-logs.php',
+			'psm-history' => 'history-page.php',
 		);
 		$file = PSM_PATH . 'admin/' . ( $map[ $slug ] ?? str_replace( 'psm-', '', $slug ) . '.php' );
 		$user = wp_get_current_user();

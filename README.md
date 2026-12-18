@@ -72,6 +72,9 @@ Bootstrap 5.3 & Bootstrap Icons (MIT) · Chart.js 4.4 (MIT) · TCPDF 6.7 (LGPL-3
 - Scheduled reports rely on WP-Cron (see Email Settings for the real-cron setup).
 
 ## Changelog
+**1.4.9**
+- **New "Daily activity history" page:** a dedicated page (wp-admin menu + front-end app menu) that shows the full activity history with the filter options (search, from/to dates, type, user) and **AJAX pagination** — changing pages no longer reloads the site. The dashboard card now shows the latest transactions without a pager and gets a **"View all history"** button that opens the new page (menu location: *Daily activity history*, front-end URL `stock/?psm_page=psm-history`). Stock-entry and stock-release pages keep their existing pagination.
+
 **1.4.8**
 - **Login errors stay on the form:** a wrong username or password no longer redirects to another page. The error message (for example *"The password you entered for the username … is incorrect"*) appears inside the login card, the typed username is kept filled in, and the user can retry immediately.
 

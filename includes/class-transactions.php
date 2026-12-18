@@ -11,6 +11,71 @@ defined( 'ABSPATH' ) || exit;
  */
 class PSM_Transactions {
 
+	public static function hooks(): void {
+		add_action( 'wp_ajax_psm_history_page', array( __CLASS__, 'ajax_page' ) );
+	}
+
+	/** Pagination bar whose links are paged in via AJAX (Daily activity history page). */
+	public static function pager_html( int $paged, int $pages ): string {
+		if ( $pages <= 1 ) {
+			return '';
+		}
+		$paged = max( 1, min( $pages, $paged ) );
+		$items = range( 1, $pages );
+		if ( $pages > 7 ) {
+			$items = array( 1 );
+			$start = max( 2, $paged - 1 );
+			$end   = min( $pages - 1, $paged + 1 );
+			if ( $start > 2 ) {
+				$items[] = 0;
+			}
+			for ( $i = $start; $i <= $end; $i++ ) {
+				$items[] = $i;
+			}
+			if ( $end < $pages - 1 ) {
+				$items[] = 0;
+			}
+			$items[] = $pages;
+		}
+		$out = '<ul class="pagination pagination-sm flex-wrap mb-0">';
+		$out .= '<li class="page-item' . ( $paged <= 1 ? ' disabled' : '' ) . '"><a class="page-link" href="#" data-psm-page="' . (string) max( 1, $paged - 1 ) . '">&laquo;</a></li>';
+		foreach ( $items as $n ) {
+			if ( 0 === $n ) {
+				$out .= '<li class="page-item disabled"><span class="page-link">&hellip;</span></li>';
+				continue;
+			}
+			$out .= '<li class="page-item' . ( $n === $paged ? ' active' : '' ) . '"><a class="page-link" href="#" data-psm-page="' . (string) $n . '">' . (string) $n . '</a></li>';
+		}
+		$out .= '<li class="page-item' . ( $paged >= $pages ? ' disabled' : '' ) . '"><a class="page-link" href="#" data-psm-page="' . (string) min( $pages, $paged + 1 ) . '">&raquo;</a></li>';
+		return $out . '</ul>';
+	}
+
+	/** AJAX: one page of the transaction history table (Daily activity history page, wp-admin and front end). */
+	public static function ajax_page(): void {
+		PSM_Permissions::verify_ajax( 'psm_view_dashboard' );
+		$type  = isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$paged = max( 1, absint( $_POST['paged'] ?? 1 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		$res   = self::query( array(
+			'type'      => in_array( $type, array( 'entry', 'release' ), true ) ? $type : '',
+			'date_from' => sanitize_text_field( wp_unslash( $_POST['from'] ?? '' ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			'date_to'   => sanitize_text_field( wp_unslash( $_POST['to'] ?? '' ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			'search'    => sanitize_text_field( wp_unslash( $_POST['q'] ?? '' ) ), // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			'user_id'   => absint( $_POST['user'] ?? 0 ), // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			'page'      => $paged,
+		) );
+		$pages     = (int) ceil( $res['total'] / max( 1, (int) PSM_Settings::get( 'per_page', 20 ) ) );
+		$fixed     = false;
+		$can_print = current_user_can( 'psm_print' );
+		ob_start();
+		include PSM_PATH . 'admin/partials/history-rows.php';
+		$tbody = (string) ob_get_clean();
+		PSM_Helpers::json_success( array(
+			'pages' => $pages,
+			'tbody' => $tbody,
+			'pager' => self::pager_html( $paged, $pages ),
+		) );
+	}
+
 	public static function generate_id(): string {
 		return (string) PSM_Settings::get( 'transaction_prefix', 'TXN-' ) . wp_date( 'ymd' ) . '-' . strtoupper( wp_generate_password( 7, false, false ) );
 	}
