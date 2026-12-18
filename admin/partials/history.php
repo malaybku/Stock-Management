@@ -34,6 +34,7 @@ $rel   = ( 'release' === $type );
 			<?php if ( ! $all ) : ?><small class="text-muted fw-normal">— <?php echo $team ? esc_html__( "your team's transactions", 'product-stock-management' ) : esc_html__( 'your transactions', 'product-stock-management' ); ?></small><?php endif; ?>
 			<?php if ( 'dash' === $hist_mode ) : ?><a class="btn btn-sm btn-outline-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=psm-history' ) ); ?>"><?php esc_html_e( 'View all History', 'product-stock-management' ); ?></a><?php endif; ?>
 		</h2>
+		<?php if ( 'dash' !== $hist_mode ) : ?>
 		<form method="get" class="row g-2 mb-3">
 			<?php foreach ( $hbase as $k => $v ) : ?><input type="hidden" name="<?php echo esc_attr( ! is_admin() && 'page' === $k ? 'psm_page' : $k ); ?>" value="<?php echo esc_attr( $v ); ?>"><?php endforeach; ?>
 			<div class="col-12 col-md-6 col-xl-3"><input type="search" class="form-control" name="q" value="<?php echo esc_attr( $q ); ?>" placeholder="<?php esc_attr_e( 'Product, SKU, transaction, invoice', 'product-stock-management' ); ?>"></div>
@@ -55,6 +56,7 @@ $rel   = ( 'release' === $type );
 				<a class="btn btn-outline-secondary" href="<?php echo esc_url( admin_url( add_query_arg( $hbase, 'admin.php' ) ) ); ?>"><?php esc_html_e( 'Reset', 'product-stock-management' ); ?></a>
 			</div>
 		</form>
+		<?php endif; ?>
 
 		<div class="table-responsive">
 			<table class="table table-hover table-sm align-middle mb-0">

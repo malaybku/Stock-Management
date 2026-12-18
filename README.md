@@ -72,6 +72,9 @@ Bootstrap 5.3 & Bootstrap Icons (MIT) · Chart.js 4.4 (MIT) · TCPDF 6.7 (LGPL-3
 - Scheduled reports rely on WP-Cron (see Email Settings for the real-cron setup).
 
 ## Changelog
+**1.4.10**
+- **Dashboard clean-ups:** the filter form is gone from the dashboard's "Daily activity history" card (filters live on the dedicated Daily activity history page), the dashboard footer now shows the software version, and the "Visit plugin site" link on the Plugins screen now points to https://malayphotography.in/.
+
 **1.4.9**
 - **New "Daily activity history" page:** a dedicated page (wp-admin menu + front-end app menu) that shows the full activity history with the filter options (search, from/to dates, type, user) and **AJAX pagination** — changing pages no longer reloads the site. The dashboard card now shows the latest transactions without a pager and gets a **"View all history"** button that opens the new page (menu location: *Daily activity history*, front-end URL `stock/?psm_page=psm-history`). Stock-entry and stock-release pages keep their existing pagination.
 

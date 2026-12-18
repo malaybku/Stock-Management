@@ -62,3 +62,5 @@ $hbase  = array( 'page' => 'psm-dashboard' );
 $htitle = __( 'Daily activity history', 'product-stock-management' );
 $hist_mode = 'dash';
 require PSM_PATH . 'admin/partials/history.php';
+?>
+<p class="text-muted small mb-0 mt-1"><i class="bi bi-boxes"></i> <?php esc_html_e( 'Product Stock Management', 'product-stock-management' ); ?> v<?php echo esc_html( PSM_VERSION ); ?></p>
